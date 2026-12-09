@@ -1,0 +1,2865 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gossip — Editorial Blogging Platform & Writers Zone</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* =====================================================================
+       THREE TOGGLEABLE THEMES VIA CSS CUSTOM PROPERTIES ([data-theme])
+       1. paper (Warm Editorial Paper / Classic Medium)
+       2. midnight (Obsidian Midnight)
+       3. botanical (Sage & Ink)
+    ===================================================================== */
+    :root,
+    [data-theme="paper"] {
+      --bg-canvas: #FAF9F6;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #F2EFE9;
+      --bg-subtle: #EAE5DC;
+      --bg-glass: rgba(250, 249, 246, 0.88);
+      --text-primary: #191919;
+      --text-secondary: #4A4A48;
+      --text-muted: #73726E;
+      --border-color: #E5E0D5;
+      --border-strong: #D2CBB9;
+      --accent: #C2410C;
+      --accent-hover: #9A3412;
+      --accent-soft: rgba(194, 65, 12, 0.10);
+      --accent-text: #FFFFFF;
+      --code-bg: #18181B;
+      --code-text: #F4F4F5;
+      --shadow-card: 0 4px 20px -4px rgba(25, 25, 25, 0.05);
+    }
+
+    [data-theme="midnight"] {
+      --bg-canvas: #0E1116;
+      --bg-surface: #161B22;
+      --bg-elevated: #1F2630;
+      --bg-subtle: #28313E;
+      --bg-glass: rgba(14, 17, 22, 0.86);
+      --text-primary: #F0F6FC;
+      --text-secondary: #B1BAC4;
+      --text-muted: #7D8590;
+      --border-color: #262E3A;
+      --border-strong: #374151;
+      --accent: #38BDF8;
+      --accent-hover: #0284C7;
+      --accent-soft: rgba(56, 189, 248, 0.13);
+      --accent-text: #07131A;
+      --code-bg: #090C10;
+      --code-text: #E6EDF3;
+      --shadow-card: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="botanical"] {
+      --bg-canvas: #F3F6F2;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #E6EDE4;
+      --bg-subtle: #D8E3D5;
+      --bg-glass: rgba(243, 246, 242, 0.88);
+      --text-primary: #16261E;
+      --text-secondary: #3B5246;
+      --text-muted: #647B6F;
+      --border-color: #D5DFD2;
+      --border-strong: #B8C9B4;
+      --accent: #15803D;
+      --accent-hover: #166534;
+      --accent-soft: rgba(21, 128, 61, 0.11);
+      --accent-text: #FFFFFF;
+      --code-bg: #112018;
+      --code-text: #E8F3EC;
+      --shadow-card: 0 6px 20px -5px rgba(22, 38, 30, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .g-surface {
+      background-color: var(--bg-surface);
+      border-color: var(--border-color);
+      box-shadow: var(--shadow-card);
+    }
+
+    .g-elevated {
+      background-color: var(--bg-elevated);
+      border-color: var(--border-color);
+    }
+
+    .g-subtle {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-color);
+    }
+
+    .g-glass {
+      background-color: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-color: var(--border-color);
+    }
+
+    .g-accent-btn {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .g-accent-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .g-accent-text {
+      color: var(--accent);
+    }
+
+    .g-accent-soft {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--border-strong);
+    }
+
+    .g-muted {
+      color: var(--text-muted);
+    }
+
+    .g-secondary {
+      color: var(--text-secondary);
+    }
+
+    .g-border {
+      border-color: var(--border-color);
+    }
+
+    /* Rich Editor ContentEditable Styling */
+    .rich-editor-area {
+      min-height: 240px;
+      outline: none;
+      line-height: 1.75;
+    }
+
+    .rich-editor-area:empty::before {
+      content: attr(data-placeholder);
+      color: var(--text-muted);
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Editorial Article Typography */
+    .article-prose {
+      line-height: 1.82;
+      color: var(--text-primary);
+    }
+
+    .article-prose h1,
+    .article-prose h2,
+    .article-prose h3,
+    .rich-editor-area h1,
+    .rich-editor-area h2,
+    .rich-editor-area h3 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-weight: 700;
+      margin-top: 1.5rem;
+      margin-bottom: 0.65rem;
+      line-height: 1.25;
+    }
+
+    .article-prose h1, .rich-editor-area h1 { font-size: 1.85rem; }
+    .article-prose h2, .rich-editor-area h2 { font-size: 1.45rem; }
+    .article-prose h3, .rich-editor-area h3 { font-size: 1.2rem; }
+
+    .article-prose p, .rich-editor-area p {
+      margin-bottom: 1rem;
+    }
+
+    .article-prose ul, .rich-editor-area ul {
+      list-style-type: disc;
+      padding-left: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .article-prose ol, .rich-editor-area ol {
+      list-style-type: decimal;
+      padding-left: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .article-prose blockquote, .rich-editor-area blockquote {
+      border-left: 3.5px solid var(--accent);
+      background-color: var(--bg-elevated);
+      padding: 0.85rem 1.15rem;
+      border-radius: 0 0.75rem 0.75rem 0;
+      margin: 1.25rem 0;
+      font-family: 'Newsreader', Georgia, serif;
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+
+    .article-prose code, .rich-editor-area code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.875em;
+      background-color: var(--bg-elevated);
+      padding: 0.15rem 0.4rem;
+      border-radius: 0.375rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .article-prose a, .rich-editor-area a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .code-block-shell {
+      background-color: var(--code-bg);
+      color: var(--code-text);
+    }
+
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Reading Progress Bar (Active on Reader View) -->
+  <div id="reading-progress-wrap" class="fixed top-0 left-0 right-0 h-1 z-50 bg-transparent pointer-events-none hidden">
+    <div id="reading-progress-bar" class="h-full transition-all duration-75" style="width: 0%; background-color: var(--accent);"></div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <!-- Attachment / eBook / PDF / Doc Preview Modal -->
+  <div id="attachment-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div id="attachment-modal-card" class="g-surface border rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden"></div>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div id="profile-modal-card" class="g-surface border rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-root" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, THEMES & INITIAL SEED DATA
+    // =========================================================================
+    const STORAGE_KEY = 'gossip_medium_clone_state_v1';
+
+    const THEMES = [
+      { id: 'paper', label: 'Paper', swatch: '#FAF9F6', dot: '#C2410C', desc: 'Warm editorial cream & serif ink' },
+      { id: 'midnight', label: 'Midnight', swatch: '#0E1116', dot: '#38BDF8', desc: 'Obsidian dark mode for late nights' },
+      { id: 'botanical', label: 'Botanical', swatch: '#F3F6F2', dot: '#15803D', desc: 'Sage meadow & forest typography' },
+    ];
+
+    const CATEGORIES = [
+      { id: 'All Stories', label: 'All Stories', icon: '✦', desc: 'Everything across Gossip' },
+      { id: 'Text', label: 'Text', icon: '¶', desc: 'Essays, stories & longform notes' },
+      { id: 'Image', label: 'Image', icon: '◈', desc: 'Photo stories & visual dispatches' },
+      { id: 'Video', label: 'Video', icon: '▶', desc: 'YouTube embeds & video essays' },
+      { id: 'Coding', label: 'Coding', icon: '</>', desc: 'Code walkthroughs & snippets' },
+      { id: 'Movies', label: 'Movies', icon: '🎬', desc: 'Film reviews, cinema notes & scenes' },
+    ];
+
+    const AVATAR_GRADIENTS = [
+      { id: 'ember', label: 'Ember', bg: 'from-orange-600 to-amber-500', initials: 'GS' },
+      { id: 'ocean', label: 'Ocean', bg: 'from-sky-600 to-indigo-600', initials: 'ED' },
+      { id: 'forest', label: 'Forest', bg: 'from-emerald-600 to-teal-700', initials: 'WR' },
+      { id: 'berry', label: 'Berry', bg: 'from-rose-600 to-purple-600', initials: 'AT' },
+      { id: 'slate', label: 'Slate', bg: 'from-slate-700 to-zinc-900', initials: 'MK' },
+    ];
+
+    const COVER_BANNERS = [
+      { id: 'sunset', label: 'Editorial Amber', css: 'linear-gradient(120deg, #c2410c 0%, #ea580c 48%, #f59e0b 100%)' },
+      { id: 'twilight', label: 'Midnight Indigo', css: 'linear-gradient(120deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%)' },
+      { id: 'meadow', label: 'Botanical Canopy', css: 'linear-gradient(120deg, #14532d 0%, #15803d 55%, #0d9488 100%)' },
+      { id: 'velvet', label: 'Velvet Plum', css: 'linear-gradient(120deg, #4c1d95 0%, #9d174d 60%, #e11d48 100%)' },
+    ];
+
+    function buildSeedData() {
+      const now = Date.now();
+      return {
+        theme: 'paper', // 'paper' | 'midnight' | 'botanical'
+        activePage: 'feed', // 'feed' | 'reader' | 'writers' | 'profile'
+        activeCategory: 'All Stories',
+        searchQuery: '',
+        sortBy: 'trending', // 'trending' | 'latest' | 'clapped'
+        activeArticleId: 'story-coding-1',
+        profileTab: 'timeline', // 'timeline' | 'published' | 'drafts' | 'bookmarks'
+
+        readerSettings: {
+          fontFamily: 'serif', // 'serif' | 'sans'
+          fontSize: 'medium', // 'small' | 'medium' | 'large'
+          width: 'normal', // 'normal' | 'wide'
+          focusMode: false,
+        },
+
+        user: {
+          name: 'Clara Vance',
+          handle: 'claravance',
+          bio: 'Editorial writer, film obsessive, and builder of thoughtful digital spaces. Writing inside Gossip’s Writers Zone every morning.',
+          location: 'Kyoto & Remote',
+          website: 'gossip.editorial/claravance',
+          avatarId: 'ember',
+          avatarDataUrl: '',
+          bannerId: 'sunset',
+          followers: 1480,
+          following: 312,
+          isFollowingDemoAuthor: true,
+        },
+
+        articles: [
+          {
+            id: 'story-coding-1',
+            title: 'Designing Reactive State Machines in Vanilla JavaScript Without Bloat',
+            subtitle: 'Why clean pub/sub stores and predictable transitions still beat heavy abstractions for focused editorial tools.',
+            category: 'Coding',
+            tags: ['JavaScript', 'Architecture', 'Frontend'],
+            authorName: 'Julian Mercer',
+            authorHandle: 'julianm',
+            authorRole: 'Systems Essayist',
+            publishedAt: now - 1000 * 60 * 95,
+            readTimeMin: 6,
+            claps: 184,
+            bookmarked: true,
+            coverUrl: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
+            bodyHtml: `
+              <p>Modern interfaces often fail not because browsers are slow, but because state updates scatter across dozens of half-synced components. When every button mutates a slightly different local flag, debugging becomes archaeology.</p>
+              <h2>A Predictable Store Contract</h2>
+              <p>A lightweight store keeps your UI declarative while letting you inspect every transition in one place. Below is a compact state container with subscriber cleanup and snapshot persistence:</p>
+            `,
+            codeBlocks: [
+              {
+                id: 'cb-1',
+                language: 'javascript',
+                caption: 'store.js — Minimal reactive store with subscriber cleanup',
+                code: `export function createStore(initialState) {
+  let state = structuredClone(initialState);
+  const listeners = new Set();
+
+  const getState = () => state;
+
+  const setState = (updater) => {
+    const next = typeof updater === 'function' ? updater(state) : { ...state, ...updater };
+    state = next;
+    listeners.forEach((fn) => fn(state));
+  };
+
+  const subscribe = (fn) => {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+  };
+
+  return { getState, setState, subscribe };
+}`
+              }
+            ],
+            videoConfig: null,
+            galleryImages: [],
+            attachment: {
+              name: 'Reactive-State-Handbook-v2.pdf',
+              format: 'PDF',
+              sizeLabel: '1.8 MB',
+              summary: 'Companion 24-page architectural guide covering event loops, undo/redo stacks, and zero-dependency state stores.',
+              dataUrl: '',
+              textExcerpt: 'Chapter 1: Keep state minimal and derived values computed. Chapter 2: Isolate side effects at boundaries. Chapter 3: Always return an unsubscribe function.'
+            },
+            comments: [
+              {
+                id: 'c-101',
+                author: 'Clara Vance',
+                handle: 'claravance',
+                createdAt: now - 1000 * 60 * 50,
+                text: 'Returning an unsubscribe closure from subscribe() saves so many subtle memory leaks in single-page views.',
+                replies: [
+                  {
+                    id: 'c-101-a',
+                    author: 'Julian Mercer',
+                    handle: 'julianm',
+                    createdAt: now - 1000 * 60 * 32,
+                    text: 'Agreed—explicit teardown makes multi-view navigation rock solid.',
+                    replies: []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'story-video-1',
+            title: 'Inside Quiet Sound Design: How Room Tone Shapes Tension',
+            subtitle: 'Watching how subtle ambient layers, footsteps, and silence carry emotional weight before a single line of dialogue.',
+            category: 'Video',
+            tags: ['Video Essay', 'Sound', 'Craft'],
+            authorName: 'Nadia Lindqvist',
+            authorHandle: 'nadialind',
+            authorRole: 'Visual & Audio Critic',
+            publishedAt: now - 1000 * 60 * 210,
+            readTimeMin: 5,
+            claps: 242,
+            bookmarked: true,
+            coverUrl: 'https://images.unsplash.com/photo-1574717024653-61fd311d46d8?auto=format&fit=crop&w=1200&q=80',
+            bodyHtml: `
+              <p>Most viewers judge a scene by what appears in the frame, yet half of what we feel arrives through our ears. When a room goes eerily quiet—or when a distant hum lingers underneath an argument—our nervous system leans forward.</p>
+              <blockquote>Silence in cinema is rarely empty; it is usually a carefully calibrated bed of low-level room tone.</blockquote>
+              <p>Watch the breakdown below and notice how transitions feel smoother when audio overlaps the cut by just a few frames.</p>
+            `,
+            codeBlocks: [],
+            videoConfig: {
+              sourceType: 'youtube',
+              youtubeId: 'aqz-KE-bpKQ',
+              videoUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+              caption: 'Featured cinema & visual rhythm reel (YouTube Embed)'
+            },
+            galleryImages: [],
+            attachment: {
+              name: 'Sound-Layering-Checklist.epub',
+              format: 'EPUB',
+              sizeLabel: '940 KB',
+              summary: 'Pocket eBook notes on room tone capture, foley layering, and pacing edits for video essays.',
+              dataUrl: '',
+              textExcerpt: 'eBook Excerpt: Record 60 seconds of pure room tone at every location before anyone speaks.'
+            },
+            comments: [
+              {
+                id: 'c-201',
+                author: 'Soren K.',
+                handle: 'sorenk',
+                createdAt: now - 1000 * 60 * 120,
+                text: 'J-cuts and L-cuts are the easiest way to make an essay feel intentional rather than choppy.',
+                replies: []
+              }
+            ]
+          },
+          {
+            id: 'story-image-1',
+            title: 'Golden Hour on Narrow Streets: A Visual Study in Light & Shadow',
+            subtitle: 'Six frames captured between 5:15 PM and 6:00 PM where warm slant light carved geometry out of everyday corners.',
+            category: 'Image',
+            tags: ['Photography', 'Light', 'Visual Diary'],
+            authorName: 'Clara Vance',
+            authorHandle: 'claravance',
+            authorRole: 'Editorial Writer',
+            publishedAt: now - 1000 * 60 * 320,
+            readTimeMin: 4,
+            claps: 159,
+            bookmarked: false,
+            coverUrl: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1200&q=80',
+            bodyHtml: `
+              <p>You do not need a grand landscape to practice visual observation. A single afternoon walk with a prime lens teaches you how buildings bounce warm highlights into cool shadows.</p>
+              <p>Every photograph below was kept uncropped to preserve the framing decisions made on location.</p>
+            `,
+            codeBlocks: [],
+            videoConfig: null,
+            galleryImages: [
+              {
+                url: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1000&q=80',
+                caption: 'Late afternoon skyline haze and high-contrast towers.'
+              },
+              {
+                url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=80',
+                caption: 'Reflections across still water just before dusk.'
+              }
+            ],
+            attachment: null,
+            comments: []
+          },
+          {
+            id: 'story-movies-1',
+            title: 'Why Mid-Budget Character Dramas Feel More Urgent Than Ever',
+            subtitle: 'When spectacle gets louder, intimate stories about flawed people making small, irreversible choices hit harder.',
+            category: 'Movies',
+            tags: ['Cinema', 'Film Criticism', 'Screenwriting'],
+            authorName: 'Mateo Alvarez',
+            authorHandle: 'mateoalvarez',
+            authorRole: 'Film Columnist',
+            publishedAt: now - 1000 * 60 * 480,
+            readTimeMin: 7,
+            claps: 215,
+            bookmarked: true,
+            coverUrl: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=80',
+            bodyHtml: `
+              <p>Great cinema thrives on moral friction. A dinner table conversation between two siblings who have avoided the truth for ten years can generate more suspense than a twenty-minute chase sequence.</p>
+              <h3>What Makes a Scene Unforgettable</h3>
+              <ul>
+                <li>Subtext: characters ask about the weather when they mean forgiveness.</li>
+                <li>Blocking: moving across a room changes power dynamics without exposition.</li>
+                <li>Restraint: letting a reaction linger for two extra beats.</li>
+              </ul>
+            `,
+            codeBlocks: [],
+            videoConfig: null,
+            galleryImages: [],
+            attachment: {
+              name: 'Scene-Breakdown-Notes.docx',
+              format: 'DOCX',
+              sizeLabel: '620 KB',
+              summary: 'Annotated scene notes examining dialogue pacing, close-up framing, and act-two turning points.',
+              dataUrl: '',
+              textExcerpt: 'Scene Note: Notice how the camera stays static while the argument escalates—the tension comes from the words, not shaky movement.'
+            },
+            comments: []
+          },
+          {
+            id: 'story-text-1',
+            title: 'The Slow Morning Rule: Protecting One Unhurried Hour Before Inbox',
+            subtitle: 'A practical experiment in reading, thinking, and drafting one rough page before the rest of the world wakes up.',
+            category: 'Text',
+            tags: ['Writing Habits', 'Focus', 'Essays'],
+            authorName: 'Clara Vance',
+            authorHandle: 'claravance',
+            authorRole: 'Editorial Writer',
+            publishedAt: now - 1000 * 60 * 720,
+            readTimeMin: 4,
+            claps: 128,
+            bookmarked: false,
+            coverUrl: 'https://images.unsplash.com/photo-1455390582262-044cdec277a8?auto=format&fit=crop&w=1200&q=80',
+            bodyHtml: `
+              <p>If your first thirty minutes of the day are spent reacting to notifications, your brain enters reactive mode before you ever write a sentence of your own.</p>
+              <p>Even 250 imperfect words in a quiet notebook or editor gives you momentum that carries through the afternoon.</p>
+            `,
+            codeBlocks: [],
+            videoConfig: null,
+            galleryImages: [],
+            attachment: null,
+            comments: []
+          }
+        ],
+
+        drafts: [
+          {
+            id: 'draft-1',
+            title: 'Notes on Building Cozy Digital Reading Rooms',
+            subtitle: 'Typography spacing, theme harmony, and why calm reading spaces earn loyal readers.',
+            category: 'Text',
+            tags: ['Design', 'Reading', 'Gossip'],
+            coverUrl: '',
+            bodyHtml: '<p>Readers stay where their eyes feel at ease. Warm paper, calm botanical greens, and deep midnight modes each serve a different mood.</p>',
+            codeBlocks: [],
+            videoConfig: null,
+            galleryImages: [],
+            attachment: null,
+            updatedAt: now - 1000 * 60 * 40,
+          }
+        ],
+
+        timelineEvents: [
+          {
+            id: 'tl-1',
+            type: 'published',
+            title: 'Published "Golden Hour on Narrow Streets"',
+            detail: 'Category: Image • 4 min read',
+            timestamp: now - 1000 * 60 * 320,
+            articleId: 'story-image-1',
+          },
+          {
+            id: 'tl-2',
+            type: 'bookmarked',
+            title: 'Saved "Designing Reactive State Machines in Vanilla JavaScript"',
+            detail: 'Includes companion PDF guide',
+            timestamp: now - 1000 * 60 * 80,
+            articleId: 'story-coding-1',
+          },
+          {
+            id: 'tl-3',
+            type: 'comment',
+            title: 'Commented on "Designing Reactive State Machines in Vanilla JavaScript"',
+            detail: '"Returning an unsubscribe closure from subscribe() saves so many subtle memory leaks..."',
+            timestamp: now - 1000 * 60 * 50,
+            articleId: 'story-coding-1',
+          }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 2. STATE PERSISTENCE & HELPERS
+    // =========================================================================
+    function loadState() {
+      const fallback = buildSeedData();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
+          return fallback;
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          ...fallback,
+          ...parsed,
+          readerSettings: { ...fallback.readerSettings, ...(parsed.readerSettings || {}) },
+          user: { ...fallback.user, ...(parsed.user || {}) },
+          articles: Array.isArray(parsed.articles) && parsed.articles.length ? parsed.articles : fallback.articles,
+          drafts: Array.isArray(parsed.drafts) ? parsed.drafts : fallback.drafts,
+          timelineEvents: Array.isArray(parsed.timelineEvents) ? parsed.timelineEvents : fallback.timelineEvents,
+        };
+      } catch (err) {
+        console.error('Failed to load Gossip state:', err);
+        return fallback;
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Failed to persist Gossip state:', err);
+        showToast('Storage quota reached—some large media may not persist across reloads.', 'error');
+      }
+    }
+
+    let state = loadState();
+
+    // Writers Zone Transient Studio State
+    let writerStudio = {
+      editingDraftId: null,
+      title: '',
+      subtitle: '',
+      category: 'Text',
+      tagsText: 'Editorial, Gossip',
+      coverUrl: '',
+      bodyHtml: '',
+      codeBlocks: [], // { id, language, caption, code }
+      videoConfig: null, // { sourceType: 'youtube'|'upload', youtubeId, videoUrl, videoDataUrl, fileName, caption }
+      galleryImages: [], // { url, caption }
+      attachment: null, // { name, format, sizeLabel, summary, dataUrl, textExcerpt }
+      previewMode: false,
+      activeToolDrawer: 'prose', // 'prose' | 'code' | 'media' | 'ebook'
+    };
+
+    function applyTheme(themeId) {
+      const valid = THEMES.some(t => t.id === themeId) ? themeId : 'paper';
+      state.theme = valid;
+      document.documentElement.setAttribute('data-theme', valid);
+      persistState();
+    }
+
+    applyTheme(state.theme);
+
+    function showToast(message, tone = 'info') {
+      const root = document.getElementById('toast-root');
+      if (!root) return;
+      const el = document.createElement('div');
+      const badgeTone = tone === 'error'
+        ? 'border-rose-500/50 text-rose-200 bg-rose-950/95'
+        : 'g-surface border text-[var(--text-primary)]';
+      el.className = `pointer-events-auto border rounded-xl px-4 py-3 text-sm font-medium shadow-xl flex items-center gap-2.5 transition-all duration-200 ${badgeTone}`;
+      el.innerHTML = `<span class="g-accent-text font-bold">✦</span><span class="flex-1">${escapeHtml(message)}</span>`;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateShort(ts) {
+      try {
+        return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch {
+        return 'Recently';
+      }
+    }
+
+    function formatRelative(ts) {
+      const diff = Math.max(1, Math.floor((Date.now() - Number(ts || Date.now())) / 1000));
+      if (diff < 60) return `${diff}s ago`;
+      const m = Math.floor(diff / 60);
+      if (m < 60) return `${m}m ago`;
+      const h = Math.floor(m / 60);
+      if (h < 24) return `${h}h ago`;
+      const d = Math.floor(h / 24);
+      return `${d}d ago`;
+    }
+
+    function stripHtmlToText(html) {
+      const div = document.createElement('div');
+      div.innerHTML = html || '';
+      return (div.textContent || div.innerText || '').trim();
+    }
+
+    function estimateReadTime(textOrHtml, codeBlocks = []) {
+      const plain = stripHtmlToText(textOrHtml);
+      const codeWords = (codeBlocks || []).reduce((acc, b) => acc + String(b.code || '').split(/\s+/).filter(Boolean).length, 0);
+      const words = plain.split(/\s+/).filter(Boolean).length + codeWords;
+      return Math.max(1, Math.ceil(words / 200));
+    }
+
+    function extractYouTubeId(input) {
+      if (!input) return null;
+      const trimmed = String(input).trim();
+      // Raw 11-char ID
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtube\.com\/watch\?.+&v=)([a-zA-Z0-9_-]{11})/,
+        /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
+      ];
+      for (const re of patterns) {
+        const match = trimmed.match(re);
+        if (match && match[1]) return match[1];
+      }
+      return null;
+    }
+
+    function addTimelineEvent(type, title, detail, articleId = null) {
+      state.timelineEvents.unshift({
+        id: 'tl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        type,
+        title,
+        detail,
+        timestamp: Date.now(),
+        articleId,
+      });
+      if (state.timelineEvents.length > 60) {
+        state.timelineEvents = state.timelineEvents.slice(0, 60);
+      }
+    }
+
+    function getUserAvatarHtml(sizeClass = 'w-9 h-9 text-xs') {
+      const u = state.user;
+      if (u.avatarDataUrl) {
+        return `<img src="${escapeHtml(u.avatarDataUrl)}" alt="${escapeHtml(u.name)}" class="${sizeClass} rounded-full object-cover border g-border shrink-0" onerror="this.style.display='none'" />`;
+      }
+      const grad = AVATAR_GRADIENTS.find(g => g.id === u.avatarId) || AVATAR_GRADIENTS[0];
+      const initials = (u.name || grad.initials)
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(w => w[0].toUpperCase())
+        .join('') || grad.initials;
+      return `<div class="${sizeClass} rounded-full bg-gradient-to-br ${grad.bg} text-white font-bold flex items-center justify-center shrink-0 select-none">${escapeHtml(initials)}</div>`;
+    }
+
+    function findArticleById(id) {
+      return state.articles.find(a => a.id === id) || null;
+    }
+
+    function countCommentsTree(comments = []) {
+      if (!Array.isArray(comments)) return 0;
+      let total = comments.length;
+      for (const c of comments) {
+        total += countCommentsTree(c.replies);
+      }
+      return total;
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION, CLAPS, BOOKMARKS, COMMENTS & ATTACHMENT MODAL
+    // =========================================================================
+    function navigateTo(page, options = {}) {
+      state.activePage = page;
+      if (options.category) {
+        state.activeCategory = options.category;
+      }
+      if (options.articleId) {
+        state.activeArticleId = options.articleId;
+      }
+      if (options.profileTab) {
+        state.profileTab = options.profileTab;
+      }
+      persistState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateReadingProgress();
+    }
+
+    function clapArticle(articleId) {
+      const art = findArticleById(articleId);
+      if (!art) return;
+      art.claps = (art.claps || 0) + 1;
+      addTimelineEvent('clap', `Clapped on "${art.title}"`, `Total claps: ${art.claps}`, art.id);
+      persistState();
+      render();
+      showToast(`Clapped! (${art.claps} claps)`, 'info');
+    }
+
+    function toggleBookmark(articleId) {
+      const art = findArticleById(articleId);
+      if (!art) return;
+      art.bookmarked = !art.bookmarked;
+      addTimelineEvent(
+        'bookmark',
+        `${art.bookmarked ? 'Bookmarked' : 'Removed bookmark for'} "${art.title}"`,
+        `Category: ${art.category}`,
+        art.id
+      );
+      persistState();
+      render();
+      showToast(art.bookmarked ? 'Saved to your Bookmarks' : 'Removed from Bookmarks');
+    }
+
+    function toggleFollowDemoAuthor() {
+      state.user.isFollowingDemoAuthor = !state.user.isFollowingDemoAuthor;
+      state.user.following += state.user.isFollowingDemoAuthor ? 1 : -1;
+      persistState();
+      render();
+      showToast(state.user.isFollowingDemoAuthor ? 'Following writer' : 'Unfollowed writer');
+    }
+
+    function addCommentToArticle(articleId, text, parentCommentId = null) {
+      const trimmed = String(text || '').trim();
+      if (!trimmed) {
+        showToast('Please enter a comment before posting.', 'error');
+        return;
+      }
+      const art = findArticleById(articleId);
+      if (!art) return;
+
+      const newComment = {
+        id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        author: state.user.name,
+        handle: state.user.handle,
+        createdAt: Date.now(),
+        text: trimmed,
+        replies: [],
+      };
+
+      art.comments = art.comments || [];
+      if (!parentCommentId) {
+        art.comments.unshift(newComment);
+      } else {
+        const insertReply = (list) => {
+          for (const item of list) {
+            if (item.id === parentCommentId) {
+              item.replies = item.replies || [];
+              item.replies.push(newComment);
+              return true;
+            }
+            if (item.replies && insertReply(item.replies)) return true;
+          }
+          return false;
+        };
+        if (!insertReply(art.comments)) {
+          art.comments.push(newComment);
+        }
+      }
+
+      addTimelineEvent('comment', `Commented on "${art.title}"`, `"${trimmed.slice(0, 90)}"`, art.id);
+      persistState();
+      render();
+      showToast('Comment posted');
+    }
+
+    function openAttachmentModal(articleId) {
+      const art = findArticleById(articleId);
+      if (!art || !art.attachment) return;
+      const att = art.attachment;
+      const modal = document.getElementById('attachment-modal');
+      const card = document.getElementById('attachment-modal-card');
+      if (!modal || !card) return;
+
+      const isPdfData = att.dataUrl && att.dataUrl.startsWith('data:application/pdf');
+      const isTextData = att.dataUrl && att.dataUrl.startsWith('data:text/');
+
+      card.innerHTML = `
+        <div class="px-5 py-4 border-b g-border flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold g-accent-soft border shrink-0">${escapeHtml(att.format || 'DOC')}</span>
+            <h3 class="font-bold text-base truncate">${escapeHtml(att.name)}</h3>
+          </div>
+          <button type="button" id="close-attachment-modal" class="w-8 h-8 rounded-lg g-elevated border flex items-center justify-center font-bold cursor-pointer">✕</button>
+        </div>
+        <div class="p-5 overflow-y-auto space-y-4 flex-1">
+          <div class="flex flex-wrap items-center gap-2 text-xs g-muted">
+            <span>Format: <strong class="text-[var(--text-primary)]">${escapeHtml(att.format || 'Document')}</strong></span>
+            <span>•</span>
+            <span>Size: <strong class="text-[var(--text-primary)]">${escapeHtml(att.sizeLabel || 'Uploaded File')}</strong></span>
+            <span>•</span>
+            <span>From: <strong class="text-[var(--text-primary)]">${escapeHtml(art.title)}</strong></span>
+          </div>
+          ${att.summary ? `<p class="text-sm g-secondary leading-relaxed">${escapeHtml(att.summary)}</p>` : ''}
+          ${isPdfData ? `
+            <iframe src="${escapeHtml(att.dataUrl)}" class="w-full h-80 rounded-xl border g-border bg-white" title="${escapeHtml(att.name)}"></iframe>
+          ` : isTextData ? `
+            <pre class="code-block-shell p-4 rounded-xl text-xs font-mono whitespace-pre-wrap overflow-x-auto max-h-72">${escapeHtml(att.textExcerpt || 'Text document attached.')}</pre>
+          ` : `
+            <div class="g-elevated border rounded-xl p-4 space-y-2">
+              <div class="text-xs font-semibold uppercase tracking-wider g-muted">Reader Preview / Notes</div>
+              <p class="text-sm leading-relaxed">${escapeHtml(att.textExcerpt || att.summary || 'This eBook / document file is attached to the story and ready for download.')}</p>
+            </div>
+          `}
+        </div>
+        <div class="px-5 py-3.5 border-t g-border flex items-center justify-end gap-2.5 g-elevated">
+          ${att.dataUrl ? `
+            <a href="${escapeHtml(att.dataUrl)}" download="${escapeHtml(att.name)}" class="px-4 py-2 rounded-xl text-xs font-bold g-accent-btn transition">
+              Download ${escapeHtml(att.name)}
+            </a>
+          ` : `
+            <button type="button" id="download-sample-doc-btn" data-doc-name="${escapeHtml(att.name)}" data-doc-excerpt="${escapeHtml(att.textExcerpt || att.summary || att.name)}" class="px-4 py-2 rounded-xl text-xs font-bold g-accent-btn transition cursor-pointer">
+              Download Companion File
+            </button>
+          `}
+          <button type="button" id="close-attachment-modal-2" class="px-4 py-2 rounded-xl text-xs font-semibold g-surface border cursor-pointer">Close</button>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAttachmentModal() {
+      const modal = document.getElementById('attachment-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    // =========================================================================
+    // 4. EDIT PROFILE MODAL
+    // =========================================================================
+    function openProfileModal() {
+      const modal = document.getElementById('profile-modal');
+      const card = document.getElementById('profile-modal-card');
+      if (!modal || !card) return;
+      const u = state.user;
+
+      card.innerHTML = `
+        <div class="px-5 py-4 border-b g-border flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-lg">Edit Your Gossip Profile</h3>
+            <p class="text-xs g-muted">Customize your identity, banner, avatar & reading theme</p>
+          </div>
+          <button type="button" id="close-profile-modal" class="w-8 h-8 rounded-lg g-elevated border flex items-center justify-center font-bold cursor-pointer">✕</button>
+        </div>
+        <form id="edit-profile-form" class="p-5 overflow-y-auto space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider g-muted mb-1.5">Display Name</label>
+              <input type="text" name="name" required maxlength="50" value="${escapeHtml(u.name)}" class="w-full g-elevated border rounded-xl px-3.5 py-2 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider g-muted mb-1.5">@Handle</label>
+              <input type="text" name="handle" required maxlength="25" value="${escapeHtml(u.handle)}" class="w-full g-elevated border rounded-xl px-3.5 py-2 text-sm outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider g-muted mb-1.5">Bio</label>
+            <textarea name="bio" rows="3" maxlength="220" class="w-full g-elevated border rounded-xl px-3.5 py-2 text-sm outline-none resize-none">${escapeHtml(u.bio)}</textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider g-muted mb-1.5">Location</label>
+              <input type="text" name="location" maxlength="50" value="${escapeHtml(u.location || '')}" class="w-full g-elevated border rounded-xl px-3.5 py-2 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider g-muted mb-1.5">Website / Link</label>
+              <input type="text" name="website" maxlength="70" value="${escapeHtml(u.website || '')}" class="w-full g-elevated border rounded-xl px-3.5 py-2 text-sm outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider g-muted mb-2">Avatar Gradient or Upload Photo</label>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              ${AVATAR_GRADIENTS.map(g => `
+                <label class="cursor-pointer">
+                  <input type="radio" name="avatarId" value="${g.id}" ${u.avatarId === g.id ? 'checked' : ''} class="sr-only peer" />
+                  <div class="w-10 h-10 rounded-full bg-gradient-to-br ${g.bg} text-white font-bold text-xs flex items-center justify-center ring-2 ring-transparent peer-checked:ring-[var(--accent)]">
+                    ${g.label.slice(0, 2).toUpperCase()}
+                  </div>
+                </label>
+              `).join('')}
+              <label class="px-3 py-2 rounded-xl text-xs font-semibold g-elevated border cursor-pointer hover:opacity-90">
+                Upload Photo
+                <input type="file" id="profile-avatar-upload" accept="image/*" class="hidden" />
+              </label>
+              ${u.avatarDataUrl ? `<button type="button" id="clear-avatar-upload" class="text-xs underline g-muted cursor-pointer">Use gradient</button>` : ''}
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider g-muted mb-2">Cover Banner Style</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${COVER_BANNERS.map(b => `
+                <label class="cursor-pointer">
+                  <input type="radio" name="bannerId" value="${b.id}" ${u.bannerId === b.id ? 'checked' : ''} class="sr-only peer" />
+                  <div class="h-11 rounded-xl border border-transparent peer-checked:border-[var(--accent)] peer-checked:ring-2 peer-checked:ring-[var(--accent)] flex items-end p-2 text-[11px] font-bold text-white" style="background: ${b.css};">
+                    ${b.label}
+                  </div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider g-muted mb-2">Platform Theme</label>
+            <div class="grid grid-cols-3 gap-2">
+              ${THEMES.map(t => `
+                <label class="cursor-pointer">
+                  <input type="radio" name="themeChoice" value="${t.id}" ${state.theme === t.id ? 'checked' : ''} class="sr-only peer" />
+                  <div class="p-2.5 rounded-xl border g-elevated peer-checked:border-[var(--accent)] flex items-center gap-2 text-xs font-semibold">
+                    <span class="w-3.5 h-3.5 rounded-full border border-black/20" style="background:${t.dot}"></span>
+                    <span>${t.label}</span>
+                  </div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="pt-2 flex items-center justify-end gap-2.5 border-t g-border">
+            <button type="button" id="cancel-profile-modal" class="px-4 py-2 rounded-xl text-xs font-semibold g-elevated border cursor-pointer">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold g-accent-btn cursor-pointer">Save Profile</button>
+          </div>
+        </form>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProfileModal() {
+      const modal = document.getElementById('profile-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    // =========================================================================
+    // 5. MEDIA & RICH BLOCK RENDERERS (YOUTUBE, VIDEO, CODE, IMAGE, EBOOK/DOC)
+    // =========================================================================
+    function renderMediaEmbed(article) {
+      let html = '';
+
+      if (article.videoConfig) {
+        const vc = article.videoConfig;
+        if (vc.sourceType === 'youtube' && vc.youtubeId) {
+          html += `
+            <div class="my-5 rounded-2xl overflow-hidden border g-border g-elevated">
+              <div class="aspect-video w-full bg-black">
+                <iframe
+                  src="https://www.youtube.com/embed/${escapeHtml(vc.youtubeId)}"
+                  title="${escapeHtml(article.title)} — YouTube Player"
+                  class="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                ></iframe>
+              </div>
+              <div class="px-4 py-2.5 text-xs flex items-center justify-between gap-2 g-muted">
+                <span>${escapeHtml(vc.caption || 'YouTube Video Player')}</span>
+                <a href="https://www.youtube.com/watch?v=${escapeHtml(vc.youtubeId)}" target="_blank" rel="noopener noreferrer" class="g-accent-text font-semibold hover:underline">Watch on YouTube ↗</a>
+              </div>
+            </div>
+          `;
+        } else if (vc.videoDataUrl || vc.videoUrl) {
+          const src = vc.videoDataUrl || vc.videoUrl;
+          html += `
+            <div class="my-5 rounded-2xl overflow-hidden border g-border g-elevated">
+              <video controls class="w-full max-h-[440px] bg-black" src="${escapeHtml(src)}"></video>
+              <div class="px-4 py-2.5 text-xs g-muted flex items-center justify-between">
+                <span>${escapeHtml(vc.caption || vc.fileName || 'Uploaded Video')}</span>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      if (Array.isArray(article.codeBlocks) && article.codeBlocks.length > 0) {
+        html += article.codeBlocks.map(cb => `
+          <div class="my-5 rounded-2xl overflow-hidden border g-border code-block-shell">
+            <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded bg-white/10 font-mono font-semibold uppercase text-[11px]">${escapeHtml(cb.language || 'code')}</span>
+                <span class="opacity-80 truncate">${escapeHtml(cb.caption || 'Code Snippet')}</span>
+              </div>
+              <button
+                type="button"
+                data-copy-code="${escapeHtml(cb.code || '')}"
+                class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium transition cursor-pointer shrink-0"
+              >
+                Copy
+              </button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed"><code>${escapeHtml(cb.code || '')}</code></pre>
+          </div>
+        `).join('');
+      }
+
+      if (Array.isArray(article.galleryImages) && article.galleryImages.length > 0) {
+        html += `
+          <div class="my-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${article.galleryImages.map(img => `
+              <figure class="g-elevated border rounded-2xl overflow-hidden">
+                <img
+                  src="${escapeHtml(img.url)}"
+                  alt="${escapeHtml(img.caption || 'Story photo')}"
+                  class="w-full h-52 object-cover"
+                  onerror="this.src='https://placehold.co/800x500/27272a/f4f4f5?text=Gossip+Photo'"
+                />
+                ${img.caption ? `<figcaption class="px-3.5 py-2.5 text-xs g-secondary">${escapeHtml(img.caption)}</figcaption>` : ''}
+              </figure>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (article.attachment) {
+        const att = article.attachment;
+        html += `
+          <div class="my-5 g-elevated border rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl g-accent-soft border flex items-center justify-center font-mono font-bold text-xs shrink-0">
+                ${escapeHtml(att.format || 'DOC')}
+              </div>
+              <div class="min-w-0">
+                <div class="font-bold text-sm truncate">${escapeHtml(att.name)}</div>
+                <div class="text-xs g-muted mt-0.5">${escapeHtml(att.format || 'File')} • ${escapeHtml(att.sizeLabel || 'Attached')}</div>
+                ${att.summary ? `<p class="text-xs g-secondary mt-1 line-clamp-2">${escapeHtml(att.summary)}</p>` : ''}
+              </div>
+            </div>
+            <button
+              type="button"
+              data-open-attachment="${escapeHtml(article.id)}"
+              class="px-4 py-2 rounded-xl text-xs font-bold g-accent-btn transition cursor-pointer shrink-0"
+            >
+              Read / Download
+            </button>
+          </div>
+        `;
+      }
+
+      return html;
+    }
+
+    // =========================================================================
+    // 6. TOP NAVBAR & LEFT CATEGORY SUGGESTION SIDEBAR
+    // =========================================================================
+    function renderTopNav() {
+      const currentTheme = THEMES.find(t => t.id === state.theme) || THEMES[0];
+
+      return `
+        <header class="sticky top-0 z-30 g-glass border-b">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Brand + Primary Page Links -->
+            <div class="flex items-center gap-5 min-w-0">
+              <button type="button" data-nav="feed" class="flex items-center gap-2.5 text-left cursor-pointer shrink-0">
+                <span class="w-9 h-9 rounded-xl g-accent-btn flex items-center justify-center font-serif font-bold text-xl shadow-sm">G</span>
+                <div>
+                  <span class="font-serif font-bold text-xl tracking-tight leading-none block">Gossip</span>
+                  <span class="text-[10px] uppercase tracking-widest g-muted hidden sm:block">Editorial & Writers Haven</span>
+                </div>
+              </button>
+
+              <nav class="hidden lg:flex items-center gap-1" aria-label="Main pages">
+                ${[
+                  { id: 'feed', label: 'Explore Feed' },
+                  { id: 'writers', label: 'Writers Zone' },
+                  { id: 'profile', label: 'Profile & Timeline' },
+                ].map(p => {
+                  const active = state.activePage === p.id;
+                  return `
+                    <button
+                      type="button"
+                      data-nav="${p.id}"
+                      class="px-3 py-1.5 rounded-xl text-sm font-semibold transition cursor-pointer ${active ? 'g-accent-soft border' : 'g-secondary hover:text-[var(--text-primary)]'}"
+                    >
+                      ${p.label}
+                    </button>
+                  `;
+                }).join('')}
+              </nav>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="flex-1 max-w-md hidden sm:block">
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs g-muted">⌕</span>
+                <input
+                  type="search"
+                  id="global-search-input"
+                  value="${escapeHtml(state.searchQuery)}"
+                  placeholder="Search stories, code, movies, authors..."
+                  class="w-full g-elevated border rounded-full pl-9 pr-4 py-1.5 text-sm outline-none focus:border-[var(--accent)] transition"
+                />
+              </div>
+            </div>
+
+            <!-- Right Controls: 3-Theme Switcher, Write CTA, Profile -->
+            <div class="flex items-center gap-2 shrink-0">
+              <!-- 3-Theme Toggle Switcher -->
+              <div class="flex items-center g-elevated border rounded-full p-0.5" role="group" aria-label="Switch Theme">
+                ${THEMES.map(t => {
+                  const active = state.theme === t.id;
+                  return `
+                    <button
+                      type="button"
+                      data-set-theme="${t.id}"
+                      title="${t.label} Theme — ${t.desc}"
+                      class="px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${active ? 'g-surface border shadow-xs' : 'g-muted hover:text-[var(--text-primary)]'}"
+                    >
+                      <span class="w-2.5 h-2.5 rounded-full border border-black/20" style="background:${t.dot}"></span>
+                      <span class="hidden md:inline">${t.label}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <button
+                type="button"
+                data-nav="writers"
+                class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold g-accent-btn transition cursor-pointer shadow-xs"
+              >
+                + Write
+              </button>
+
+              <button
+                type="button"
+                data-nav="profile"
+                title="Open Profile & Timeline"
+                class="flex items-center gap-1.5 rounded-full p-0.5 border g-border hover:border-[var(--accent)] transition cursor-pointer"
+              >
+                ${getUserAvatarHtml('w-8 h-8 text-xs')}
+              </button>
+            </div>
+          </div>
+
+          <!-- Mobile Page & Category Strip -->
+          <div class="lg:hidden border-t g-border px-3 py-2 flex items-center justify-between gap-2 overflow-x-auto">
+            <div class="flex items-center gap-1.5">
+              ${[
+                { id: 'feed', label: 'Feed' },
+                { id: 'writers', label: 'Writers Zone' },
+                { id: 'profile', label: 'Profile' },
+              ].map(p => `
+                <button
+                  type="button"
+                  data-nav="${p.id}"
+                  class="px-3 py-1 rounded-lg text-xs font-bold cursor-pointer shrink-0 ${state.activePage === p.id ? 'g-accent-btn' : 'g-elevated g-secondary'}"
+                >
+                  ${p.label}
+                </button>
+              `).join('')}
+            </div>
+            <span class="text-[11px] g-muted shrink-0">Theme: ${escapeHtml(currentTheme.label)}</span>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderLeftCategoryRail() {
+      return `
+        <aside class="w-full md:w-60 lg:w-64 shrink-0 space-y-4">
+          <div class="g-surface border rounded-2xl p-4 space-y-3 md:sticky md:top-20">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-bold uppercase tracking-wider g-muted">Suggestions & Categories</h2>
+              <span class="text-[11px] font-semibold g-accent-text">${state.articles.length} posts</span>
+            </div>
+
+            <div class="space-y-1">
+              ${CATEGORIES.map(cat => {
+                const count = cat.id === 'All Stories'
+                  ? state.articles.length
+                  : state.articles.filter(a => a.category === cat.id).length;
+                const isSelected = state.activePage === 'feed' && state.activeCategory === cat.id;
+
+                return `
+                  <button
+                    type="button"
+                    data-select-category="${escapeHtml(cat.id)}"
+                    class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-sm transition cursor-pointer ${isSelected ? 'g-accent-soft border font-bold' : 'hover:bg-[var(--bg-elevated)] font-medium g-secondary'}"
+                  >
+                    <span class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-6 h-6 rounded-lg g-elevated border flex items-center justify-center text-xs font-mono shrink-0">${escapeHtml(cat.icon)}</span>
+                      <span class="truncate">${escapeHtml(cat.label)}</span>
+                    </span>
+                    <span class="text-xs g-muted font-semibold">${count}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Writers Haven Quick Card -->
+            <div class="pt-3 border-t g-border space-y-2">
+              <div class="text-xs font-bold">Writers Zone</div>
+              <p class="text-xs g-muted leading-relaxed">
+                Draft essays with live code blocks, YouTube embeds, images, and PDF/eBook files.
+              </p>
+              <button
+                type="button"
+                data-nav="writers"
+                class="w-full py-2 px-3 rounded-xl text-xs font-bold g-accent-btn transition cursor-pointer"
+              >
+                Enter Blogging Haven →
+              </button>
+            </div>
+          </div>
+        </aside>
+      `;
+    }
+
+    // =========================================================================
+    // 7. PAGE 1: FEED / EXPLORE PAGE
+    // =========================================================================
+    function renderFeedPage() {
+      const q = (state.searchQuery || '').trim().toLowerCase();
+      let list = state.articles.filter(art => {
+        const matchesCat = state.activeCategory === 'All Stories' || art.category === state.activeCategory;
+        if (!matchesCat) return false;
+        if (!q) return true;
+        const hay = `${art.title} ${art.subtitle} ${art.authorName} ${art.category} ${(art.tags || []).join(' ')} ${stripHtmlToText(art.bodyHtml)}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (state.sortBy === 'latest') {
+        list = [...list].sort((a, b) => b.publishedAt - a.publishedAt);
+      } else if (state.sortBy === 'clapped') {
+        list = [...list].sort((a, b) => (b.claps || 0) - (a.claps || 0));
+      } else {
+        list = [...list].sort((a, b) => ((b.claps || 0) + countCommentsTree(b.comments) * 8) - ((a.claps || 0) + countCommentsTree(a.comments) * 8));
+      }
+
+      return `
+        <div class="flex-1 min-w-0 space-y-5">
+          <!-- Feed Header & Sort Bar -->
+          <div class="g-surface border rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="font-serif font-bold text-2xl">${escapeHtml(state.activeCategory)}</h1>
+                ${q ? `<span class="text-xs px-2.5 py-0.5 rounded-full g-accent-soft border">Search: "${escapeHtml(state.searchQuery)}"</span>` : ''}
+              </div>
+              <p class="text-xs sm:text-sm g-muted mt-0.5">
+                ${CATEGORIES.find(c => c.id === state.activeCategory)?.desc || 'Curated stories on Gossip'}
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+              <label for="feed-sort-select" class="text-xs font-semibold g-muted">Sort:</label>
+              <select id="feed-sort-select" class="g-elevated border rounded-xl px-3 py-1.5 text-xs font-semibold outline-none cursor-pointer">
+                <option value="trending" ${state.sortBy === 'trending' ? 'selected' : ''}>Trending</option>
+                <option value="latest" ${state.sortBy === 'latest' ? 'selected' : ''}>Latest</option>
+                <option value="clapped" ${state.sortBy === 'clapped' ? 'selected' : ''}>Most Clapped</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Mobile Search Input -->
+          <div class="sm:hidden">
+            <input
+              type="search"
+              data-mobile-search
+              value="${escapeHtml(state.searchQuery)}"
+              placeholder="Search Gossip stories..."
+              class="w-full g-surface border rounded-xl px-3.5 py-2 text-sm outline-none"
+            />
+          </div>
+
+          <!-- Stories Feed -->
+          ${list.length === 0 ? `
+            <div class="g-surface border rounded-2xl p-10 text-center space-y-2">
+              <p class="font-serif font-bold text-lg">No stories found</p>
+              <p class="text-sm g-muted">Try clearing your search or choosing another category on the left.</p>
+              <button type="button" id="reset-filters-btn" class="mt-2 px-4 py-2 rounded-xl text-xs font-bold g-accent-btn cursor-pointer">Show All Stories</button>
+            </div>
+          ` : list.map(art => {
+            const commentCount = countCommentsTree(art.comments);
+            return `
+              <article class="g-surface border rounded-2xl p-4 sm:p-6 transition hover:border-[var(--border-strong)]">
+                <div class="flex flex-col md:flex-row gap-4 sm:gap-6">
+                  <div class="flex-1 min-w-0 space-y-2.5">
+                    <!-- Author & Category Meta -->
+                    <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
+                      <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full g-elevated border flex items-center justify-center font-bold text-[11px]">${escapeHtml((art.authorName || 'G')[0])}</span>
+                        <span class="font-semibold">${escapeHtml(art.authorName)}</span>
+                        <span class="g-muted">•</span>
+                        <span class="g-muted">${formatDateShort(art.publishedAt)}</span>
+                      </div>
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold g-accent-soft border">${escapeHtml(art.category)}</span>
+                    </div>
+
+                    <!-- Title & Subtitle -->
+                    <button type="button" data-open-article="${escapeHtml(art.id)}" class="block text-left group cursor-pointer w-full">
+                      <h2 class="font-serif font-bold text-xl sm:text-2xl leading-snug group-hover:underline decoration-[var(--accent)] underline-offset-4">
+                        ${escapeHtml(art.title)}
+                      </h2>
+                      <p class="text-sm g-secondary mt-1.5 line-clamp-2 leading-relaxed">
+                        ${escapeHtml(art.subtitle || stripHtmlToText(art.bodyHtml))}
+                      </p>
+                    </button>
+
+                    <!-- Format Badges (YouTube / Code / eBook / Gallery) -->
+                    <div class="flex items-center flex-wrap gap-1.5 pt-0.5">
+                      ${art.videoConfig?.youtubeId ? `<span class="text-[11px] px-2 py-0.5 rounded-md g-elevated border font-medium">▶ YouTube</span>` : ''}
+                      ${art.codeBlocks?.length ? `<span class="text-[11px] px-2 py-0.5 rounded-md g-elevated border font-mono font-medium">&lt;/&gt; Code</span>` : ''}
+                      ${art.galleryImages?.length ? `<span class="text-[11px] px-2 py-0.5 rounded-md g-elevated border font-medium">◈ Gallery</span>` : ''}
+                      ${art.attachment ? `<span class="text-[11px] px-2 py-0.5 rounded-md g-elevated border font-medium">📄 ${escapeHtml(art.attachment.format || 'Doc')}</span>` : ''}
+                    </div>
+
+                    <!-- Card Actions Footer -->
+                    <div class="pt-3 flex items-center justify-between gap-2 flex-wrap text-xs">
+                      <div class="flex items-center gap-2">
+                        <button type="button" data-clap-id="${escapeHtml(art.id)}" class="px-3 py-1.5 rounded-full g-elevated border hover:border-[var(--accent)] font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                          <span>👏</span>
+                          <span>${art.claps || 0}</span>
+                        </button>
+                        <button type="button" data-open-article="${escapeHtml(art.id)}" class="px-3 py-1.5 rounded-full g-elevated border hover:border-[var(--accent)] font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                          <span>💬</span>
+                          <span>${commentCount}</span>
+                        </button>
+                        <span class="g-muted ml-1">${art.readTimeMin || 3} min read</span>
+                      </div>
+
+                      <div class="flex items-center gap-2">
+                        <button
+                          type="button"
+                          data-bookmark-id="${escapeHtml(art.id)}"
+                          class="px-3 py-1.5 rounded-full border font-semibold transition cursor-pointer ${art.bookmarked ? 'g-accent-soft' : 'g-elevated g-secondary'}"
+                        >
+                          ${art.bookmarked ? '★ Saved' : '☆ Save'}
+                        </button>
+                        <button
+                          type="button"
+                          data-open-article="${escapeHtml(art.id)}"
+                          class="px-3.5 py-1.5 rounded-full font-bold g-accent-btn transition cursor-pointer"
+                        >
+                          Read Story →
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  ${art.coverUrl ? `
+                    <button type="button" data-open-article="${escapeHtml(art.id)}" class="md:w-44 lg:w-52 h-40 md:h-32 rounded-xl overflow-hidden border g-border shrink-0 cursor-pointer">
+                      <img
+                        src="${escapeHtml(art.coverUrl)}"
+                        alt="${escapeHtml(art.title)}"
+                        class="w-full h-full object-cover hover:scale-105 transition duration-300"
+                        onerror="this.src='https://placehold.co/600x400/27272a/f4f4f5?text=Gossip+Story'"
+                      />
+                    </button>
+                  ` : ''}
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. PAGE 2: FULL ARTICLE READER VIEW (WITH READER SETTINGS & COMMENTS)
+    // =========================================================================
+    function renderNestedComments(comments = [], articleId, depth = 0) {
+      if (!Array.isArray(comments) || comments.length === 0) return '';
+      return `
+        <div class="${depth > 0 ? 'ml-4 sm:ml-7 pl-3.5 border-l-2 g-border mt-3' : 'mt-4'} space-y-3">
+          ${comments.map(c => `
+            <div class="g-elevated border rounded-xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold">${escapeHtml(c.author)}</span>
+                  <span class="g-muted">@${escapeHtml(c.handle)}</span>
+                </div>
+                <span class="g-muted">${formatRelative(c.createdAt)}</span>
+              </div>
+              <p class="text-sm leading-relaxed">${escapeHtml(c.text)}</p>
+              <form data-reply-comment-article="${escapeHtml(articleId)}" data-parent-comment="${escapeHtml(c.id)}" class="flex items-center gap-2 pt-1">
+                <input type="text" name="replyText" placeholder="Reply to ${escapeHtml(c.author)}..." class="flex-1 min-w-0 g-surface border rounded-lg px-3 py-1.5 text-xs outline-none" />
+                <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold g-surface border hover:border-[var(--accent)] cursor-pointer">Reply</button>
+              </form>
+              ${renderNestedComments(c.replies, articleId, depth + 1)}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderReaderPage() {
+      const art = findArticleById(state.activeArticleId) || state.articles[0];
+      if (!art) return renderFeedPage();
+
+      const rs = state.readerSettings;
+      const fontClass = rs.fontFamily === 'sans' ? 'font-sans' : 'font-serif';
+      const sizeClass = rs.fontSize === 'small' ? 'text-[16px]' : rs.fontSize === 'large' ? 'text-[21px]' : 'text-[18px]';
+      const containerWidthClass = rs.width === 'wide' ? 'max-w-4xl' : 'max-w-3xl';
+      const totalComments = countCommentsTree(art.comments);
+
+      return `
+        <div class="flex-1 min-w-0 ${containerWidthClass} mx-auto space-y-6">
+          <!-- Top Bar: Back + Reader Customization Controls -->
+          <div class="g-surface border rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" data-nav="feed" class="px-3.5 py-1.5 rounded-xl text-xs font-bold g-elevated border hover:border-[var(--accent)] cursor-pointer">
+              ← Back to Feed
+            </button>
+
+            <div class="flex items-center flex-wrap gap-2 text-xs">
+              <!-- Font Family Toggle -->
+              <div class="flex items-center g-elevated border rounded-xl p-0.5">
+                <button type="button" data-reader-font="serif" class="px-2.5 py-1 rounded-lg font-serif font-bold cursor-pointer ${rs.fontFamily === 'serif' ? 'g-surface border' : 'g-muted'}">Serif</button>
+                <button type="button" data-reader-font="sans" class="px-2.5 py-1 rounded-lg font-sans font-bold cursor-pointer ${rs.fontFamily === 'sans' ? 'g-surface border' : 'g-muted'}">Sans</button>
+              </div>
+
+              <!-- Font Size Toggle -->
+              <div class="flex items-center g-elevated border rounded-xl p-0.5">
+                <button type="button" data-reader-size="small" class="px-2 py-1 rounded-lg font-bold cursor-pointer ${rs.fontSize === 'small' ? 'g-surface border' : 'g-muted'}">A-</button>
+                <button type="button" data-reader-size="medium" class="px-2 py-1 rounded-lg font-bold cursor-pointer ${rs.fontSize === 'medium' ? 'g-surface border' : 'g-muted'}">A</button>
+                <button type="button" data-reader-size="large" class="px-2 py-1 rounded-lg font-bold cursor-pointer ${rs.fontSize === 'large' ? 'g-surface border' : 'g-muted'}">A+</button>
+              </div>
+
+              <!-- Width Toggle -->
+              <button type="button" data-toggle-reader-width class="px-3 py-1.5 rounded-xl g-elevated border font-semibold cursor-pointer">
+                ${rs.width === 'wide' ? 'Normal Width' : 'Wide Column'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Full Article Container -->
+          <article class="g-surface border rounded-3xl p-5 sm:p-8 lg:p-10 space-y-6">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-3 py-1 rounded-full text-xs font-bold g-accent-soft border">${escapeHtml(art.category)}</span>
+              ${(art.tags || []).map(tag => `<span class="px-2.5 py-1 rounded-full text-xs g-elevated border g-secondary">#${escapeHtml(tag)}</span>`).join('')}
+            </div>
+
+            <h1 class="font-serif font-bold text-3xl sm:text-4xl lg:text-[42px] leading-tight">
+              ${escapeHtml(art.title)}
+            </h1>
+
+            ${art.subtitle ? `
+              <p class="text-base sm:text-lg g-secondary leading-relaxed">
+                ${escapeHtml(art.subtitle)}
+              </p>
+            ` : ''}
+
+            <!-- Author Strip -->
+            <div class="py-4 border-y g-border flex items-center justify-between gap-3 flex-wrap">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full g-elevated border flex items-center justify-center font-bold text-sm">
+                  ${escapeHtml((art.authorName || 'G')[0])}
+                </div>
+                <div>
+                  <div class="font-bold text-sm">${escapeHtml(art.authorName)} <span class="font-normal g-muted">• ${escapeHtml(art.authorRole || 'Contributor')}</span></div>
+                  <div class="text-xs g-muted">${formatDateShort(art.publishedAt)} • ${art.readTimeMin || 4} min read</div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" id="follow-author-btn" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${state.user.isFollowingDemoAuthor ? 'g-accent-soft' : 'g-accent-btn'}">
+                  ${state.user.isFollowingDemoAuthor ? 'Following ✓' : 'Follow'}
+                </button>
+                <button type="button" data-clap-id="${escapeHtml(art.id)}" class="px-3.5 py-1.5 rounded-full text-xs font-bold g-elevated border hover:border-[var(--accent)] cursor-pointer">
+                  👏 ${art.claps || 0}
+                </button>
+                <button type="button" data-bookmark-id="${escapeHtml(art.id)}" class="px-3.5 py-1.5 rounded-full text-xs font-bold g-elevated border cursor-pointer">
+                  ${art.bookmarked ? '★ Saved' : '☆ Save'}
+                </button>
+              </div>
+            </div>
+
+            ${art.coverUrl ? `
+              <figure class="rounded-2xl overflow-hidden border g-border">
+                <img
+                  src="${escapeHtml(art.coverUrl)}"
+                  alt="${escapeHtml(art.title)}"
+                  class="w-full max-h-[460px] object-cover"
+                  onerror="this.src='https://placehold.co/1000x500/27272a/f4f4f5?text=Gossip+Editorial'"
+                />
+              </figure>
+            ` : ''}
+
+            <!-- Article Prose -->
+            <div class="article-prose ${fontClass} ${sizeClass}">
+              ${art.bodyHtml || ''}
+            </div>
+
+            <!-- Rich Attachments: YouTube/Video, Code Blocks, Gallery, eBook/PDF/Doc -->
+            ${renderMediaEmbed(art)}
+          </article>
+
+          <!-- Reader Comments Section -->
+          <section class="g-surface border rounded-3xl p-5 sm:p-7 space-y-4">
+            <h2 class="font-serif font-bold text-xl">Responses (${totalComments})</h2>
+            <form id="reader-comment-form" data-article-id="${escapeHtml(art.id)}" class="space-y-3">
+              <textarea
+                name="commentText"
+                rows="3"
+                placeholder="Share your thoughts on this story..."
+                class="w-full g-elevated border rounded-2xl p-3.5 text-sm outline-none focus:border-[var(--accent)] resize-none"
+              ></textarea>
+              <div class="flex justify-end">
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold g-accent-btn cursor-pointer">Post Response</button>
+              </div>
+            </form>
+
+            ${renderNestedComments(art.comments, art.id, 0)}
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. PAGE 3: WRITERS ZONE ("BLOGGING HAVEN ON THE UNIVERSE")
+    // =========================================================================
+    function renderWritersZonePage() {
+      const totalClaps = state.articles.reduce((sum, a) => sum + (a.claps || 0), 0);
+      const totalWords = state.articles.reduce((sum, a) => sum + stripHtmlToText(a.bodyHtml).split(/\s+/).filter(Boolean).length, 0);
+      const draftWords = stripHtmlToText(writerStudio.bodyHtml).split(/\s+/).filter(Boolean).length;
+      const draftReadMin = estimateReadTime(writerStudio.bodyHtml, writerStudio.codeBlocks);
+
+      return `
+        <div class="flex-1 min-w-0 space-y-6">
+          <!-- Writers Haven Hero Banner -->
+          <section class="g-surface border rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold g-accent-soft border">
+                  <span>✦</span>
+                  <span>Blogging Haven on the Universe</span>
+                </div>
+                <h1 class="font-serif font-bold text-2xl sm:text-3xl">Gossip Writers Zone</h1>
+                <p class="text-sm g-secondary max-w-2xl">
+                  Craft rich stories with formatted prose, syntax code blocks, YouTube & video players, photo galleries, and downloadable PDF, DOC, or eBook files.
+                </p>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="toggle-writer-preview-btn" class="px-4 py-2 rounded-xl text-xs font-bold g-elevated border hover:border-[var(--accent)] cursor-pointer">
+                  ${writerStudio.previewMode ? 'Back to Editor' : 'Live Preview'}
+                </button>
+                <button type="button" id="clear-writer-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold g-elevated border g-muted hover:text-[var(--text-primary)] cursor-pointer">
+                  New Blank
+                </button>
+              </div>
+            </div>
+
+            <!-- Writer Stats Row -->
+            <div class="mt-5 pt-4 border-t g-border grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="g-elevated border rounded-2xl p-3">
+                <div class="text-[11px] uppercase tracking-wider g-muted font-semibold">Published</div>
+                <div class="text-xl font-extrabold mt-0.5">${state.articles.length}</div>
+              </div>
+              <div class="g-elevated border rounded-2xl p-3">
+                <div class="text-[11px] uppercase tracking-wider g-muted font-semibold">Drafts Saved</div>
+                <div class="text-xl font-extrabold mt-0.5">${state.drafts.length}</div>
+              </div>
+              <div class="g-elevated border rounded-2xl p-3">
+                <div class="text-[11px] uppercase tracking-wider g-muted font-semibold">Words in Feed</div>
+                <div class="text-xl font-extrabold mt-0.5">${totalWords.toLocaleString()}</div>
+              </div>
+              <div class="g-elevated border rounded-2xl p-3">
+                <div class="text-[11px] uppercase tracking-wider g-muted font-semibold">Total Claps</div>
+                <div class="text-xl font-extrabold mt-0.5">${totalClaps.toLocaleString()}</div>
+              </div>
+            </div>
+          </section>
+
+          ${writerStudio.previewMode ? renderWritersLivePreview(draftReadMin) : `
+            <!-- Rich Studio Editor -->
+            <section class="g-surface border rounded-3xl p-5 sm:p-7 space-y-5">
+              <!-- Title, Subtitle, Category & Tags -->
+              <div class="space-y-3">
+                <input
+                  type="text"
+                  id="writer-title-input"
+                  value="${escapeHtml(writerStudio.title)}"
+                  placeholder="Story headline..."
+                  class="w-full bg-transparent font-serif font-bold text-2xl sm:text-3xl outline-none border-b g-border pb-2.5"
+                />
+                <input
+                  type="text"
+                  id="writer-subtitle-input"
+                  value="${escapeHtml(writerStudio.subtitle)}"
+                  placeholder="Optional subtitle or deck to hook readers..."
+                  class="w-full bg-transparent text-sm sm:text-base g-secondary outline-none"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider g-muted mb-1">Category</label>
+                  <select id="writer-category-select" class="w-full g-elevated border rounded-xl px-3 py-2 text-sm font-semibold outline-none">
+                    ${CATEGORIES.filter(c => c.id !== 'All Stories').map(c => `
+                      <option value="${escapeHtml(c.id)}" ${writerStudio.category === c.id ? 'selected' : ''}>${escapeHtml(c.label)}</option>
+                    `).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider g-muted mb-1">Tags (comma separated)</label>
+                  <input type="text" id="writer-tags-input" value="${escapeHtml(writerStudio.tagsText)}" placeholder="Essays, Cinema, JS" class="w-full g-elevated border rounded-xl px-3 py-2 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider g-muted mb-1">Cover Image URL</label>
+                  <input type="text" id="writer-cover-input" value="${escapeHtml(writerStudio.coverUrl)}" placeholder="https://..." class="w-full g-elevated border rounded-xl px-3 py-2 text-sm outline-none" />
+                </div>
+              </div>
+
+              <!-- Rich Text Formatting Toolbar -->
+              <div class="g-elevated border rounded-2xl p-2.5 flex items-center flex-wrap gap-1.5">
+                ${[
+                  { cmd: 'bold', label: 'B', cls: 'font-extrabold', title: 'Bold' },
+                  { cmd: 'italic', label: 'I', cls: 'italic font-serif font-bold', title: 'Italic' },
+                  { cmd: 'underline', label: 'U', cls: 'underline font-bold', title: 'Underline' },
+                  { cmd: 'strikeThrough', label: 'S', cls: 'line-through font-bold', title: 'Strikethrough' },
+                ].map(b => `
+                  <button type="button" data-exec-cmd="${b.cmd}" title="${b.title}" class="w-8 h-8 rounded-lg g-surface border hover:border-[var(--accent)] text-xs flex items-center justify-center cursor-pointer ${b.cls}">
+                    ${b.label}
+                  </button>
+                `).join('')}
+
+                <span class="w-px h-5 bg-[var(--border-color)] mx-1"></span>
+
+                <button type="button" data-format-block="H2" class="px-2.5 h-8 rounded-lg g-surface border hover:border-[var(--accent)] text-xs font-bold cursor-pointer">H2</button>
+                <button type="button" data-format-block="H3" class="px-2.5 h-8 rounded-lg g-surface border hover:border-[var(--accent)] text-xs font-bold cursor-pointer">H3</button>
+                <button type="button" data-format-block="BLOCKQUOTE" class="px-2.5 h-8 rounded-lg g-surface border hover:border-[var(--accent)] text-xs font-semibold cursor-pointer">Quote</button>
+                <button type="button" data-exec-cmd="insertUnorderedList" class="px-2.5 h-8 rounded-lg g-surface border hover:border-[var(--accent)] text-xs font-semibold cursor-pointer">• List</button>
+                <button type="button" data-exec-cmd="insertOrderedList" class="px-2.5 h-8 rounded-lg g-surface border hover:border-[var(--accent)] text-xs font-semibold cursor-pointer">1. List</button>
+                <button type="button" id="insert-link-btn" class="px-2.5 h-8 rounded-lg g-surface border hover:border-[var(--accent)] text-xs font-semibold cursor-pointer">Link</button>
+
+                <span class="w-px h-5 bg-[var(--border-color)] mx-1"></span>
+
+                <button type="button" data-exec-cmd="undo" title="Undo" class="px-2.5 h-8 rounded-lg g-surface border text-xs cursor-pointer">↶</button>
+                <button type="button" data-exec-cmd="redo" title="Redo" class="px-2.5 h-8 rounded-lg g-surface border text-xs cursor-pointer">↷</button>
+              </div>
+
+              <!-- ContentEditable Rich Prose Canvas -->
+              <div
+                id="writer-rich-editor"
+                contenteditable="true"
+                data-placeholder="Write your story here... select text to format, or use the blocks below to add code, YouTube/video, images, or eBooks/PDFs/Docs."
+                class="rich-editor-area g-elevated/50 border rounded-2xl p-4 sm:p-5 text-base"
+              >${writerStudio.bodyHtml}</div>
+
+              <div class="flex items-center justify-between text-xs g-muted px-1">
+                <span>${draftWords} words • ~${draftReadMin} min read</span>
+                <span>Rich Editor Ready</span>
+              </div>
+
+              <!-- Modular Block Builders: Coding, Image & YouTube/Video, PDF/Docs/eBook -->
+              <div class="pt-3 border-t g-border space-y-5">
+                <h3 class="font-bold text-sm uppercase tracking-wider g-muted">Attach Media, Code & eBooks / Docs</h3>
+
+                <!-- 1. Coding Block Builder -->
+                <div class="g-elevated border rounded-2xl p-4 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-sm">💻 Add Coding Block</span>
+                    <span class="text-xs g-muted">${writerStudio.codeBlocks.length} added</span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <select id="code-block-lang" class="g-surface border rounded-xl px-3 py-2 text-xs font-mono font-semibold outline-none">
+                      ${['javascript', 'typescript', 'python', 'html', 'css', 'sql', 'rust', 'go'].map(l => `<option value="${l}">${l}</option>`).join('')}
+                    </select>
+                    <input type="text" id="code-block-caption" placeholder="Caption (e.g. api-client.js)" class="g-surface border rounded-xl px-3 py-2 text-xs outline-none" />
+                  </div>
+                  <textarea id="code-block-source" rows="4" placeholder="Paste or write your code snippet..." class="w-full code-block-shell border rounded-xl p-3 text-xs font-mono outline-none"></textarea>
+                  <button type="button" id="add-code-block-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-bold g-accent-btn cursor-pointer">
+                    + Insert Code Block
+                  </button>
+
+                  ${writerStudio.codeBlocks.length ? `
+                    <div class="space-y-2 pt-2">
+                      ${writerStudio.codeBlocks.map((cb, idx) => `
+                        <div class="flex items-center justify-between g-surface border rounded-xl px-3 py-2 text-xs">
+                          <span class="font-mono truncate"><strong>[${escapeHtml(cb.language)}]</strong> ${escapeHtml(cb.caption || 'Code snippet')}</span>
+                          <button type="button" data-remove-code-idx="${idx}" class="text-rose-500 font-bold ml-2 cursor-pointer">Remove</button>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+
+                <!-- 2. Video / YouTube & Image Posting -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <!-- YouTube & Video Box -->
+                  <div class="g-elevated border rounded-2xl p-4 space-y-3">
+                    <div class="font-bold text-sm">▶ YouTube & Video Player</div>
+                    <input
+                      type="text"
+                      id="writer-youtube-url"
+                      value="${escapeHtml(writerStudio.videoConfig?.videoUrl || '')}"
+                      placeholder="Paste YouTube URL or Video ID..."
+                      class="w-full g-surface border rounded-xl px-3 py-2 text-xs outline-none"
+                    />
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <button type="button" id="set-youtube-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold g-accent-btn cursor-pointer">
+                        Embed YouTube
+                      </button>
+                      <label class="px-3 py-1.5 rounded-xl text-xs font-semibold g-surface border cursor-pointer">
+                        Upload Video (MP4/WebM)
+                        <input type="file" id="writer-video-file" accept="video/mp4,video/webm,video/ogg" class="hidden" />
+                      </label>
+                    </div>
+                    <input
+                      type="text"
+                      id="writer-video-caption"
+                      value="${escapeHtml(writerStudio.videoConfig?.caption || '')}"
+                      placeholder="Video caption..."
+                      class="w-full g-surface border rounded-xl px-3 py-2 text-xs outline-none"
+                    />
+                    ${writerStudio.videoConfig ? `
+                      <div class="flex items-center justify-between text-xs g-surface border rounded-xl px-3 py-2">
+                        <span class="truncate">Attached: <strong>${escapeHtml(writerStudio.videoConfig.sourceType === 'youtube' ? 'YouTube (' + writerStudio.videoConfig.youtubeId + ')' : (writerStudio.videoConfig.fileName || 'Video'))}</strong></span>
+                        <button type="button" id="clear-video-btn" class="text-rose-500 font-bold ml-2 cursor-pointer">Clear</button>
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <!-- Image Posting Box -->
+                  <div class="g-elevated border rounded-2xl p-4 space-y-3">
+                    <div class="font-bold text-sm">◈ Post Images (URL or Upload)</div>
+                    <input type="text" id="writer-img-url" placeholder="Image URL (https://...)" class="w-full g-surface border rounded-xl px-3 py-2 text-xs outline-none" />
+                    <input type="text" id="writer-img-caption" placeholder="Photo caption..." class="w-full g-surface border rounded-xl px-3 py-2 text-xs outline-none" />
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <button type="button" id="add-img-url-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold g-accent-btn cursor-pointer">
+                        + Add Image URL
+                      </button>
+                      <label class="px-3 py-1.5 rounded-xl text-xs font-semibold g-surface border cursor-pointer">
+                        Upload Image
+                        <input type="file" id="writer-img-file" accept="image/*" class="hidden" />
+                      </label>
+                    </div>
+                    ${writerStudio.galleryImages.length ? `
+                      <div class="space-y-1.5 pt-1">
+                        ${writerStudio.galleryImages.map((img, idx) => `
+                          <div class="flex items-center justify-between g-surface border rounded-xl px-3 py-1.5 text-xs">
+                            <span class="truncate">${escapeHtml(img.caption || img.url.slice(0, 36))}</span>
+                            <button type="button" data-remove-img-idx="${idx}" class="text-rose-500 font-bold ml-2 cursor-pointer">Remove</button>
+                          </div>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+
+                <!-- 3. PDF / Docs / eBook Upload -->
+                <div class="g-elevated border rounded-2xl p-4 space-y-3">
+                  <div class="flex items-center justify-between flex-wrap gap-2">
+                    <span class="font-bold text-sm">📚 PDF, Docs & eBook Upload</span>
+                    <label class="px-3.5 py-1.5 rounded-xl text-xs font-bold g-accent-btn cursor-pointer">
+                      Choose PDF / Doc / eBook File
+                      <input
+                        type="file"
+                        id="writer-ebook-file"
+                        accept=".pdf,.doc,.docx,.epub,.txt,.md,application/pdf,application/epub+zip,text/plain,text/markdown"
+                        class="hidden"
+                      />
+                    </label>
+                  </div>
+                  <input
+                    type="text"
+                    id="writer-ebook-summary"
+                    value="${escapeHtml(writerStudio.attachment?.summary || '')}"
+                    placeholder="Short description or notes for readers about this PDF / eBook / Doc..."
+                    class="w-full g-surface border rounded-xl px-3 py-2 text-xs outline-none"
+                  />
+                  ${writerStudio.attachment ? `
+                    <div class="flex items-center justify-between g-surface border rounded-xl px-3.5 py-2.5 text-xs">
+                      <div class="truncate">
+                        <span class="font-bold g-accent-text">[${escapeHtml(writerStudio.attachment.format)}]</span>
+                        <strong class="ml-1">${escapeHtml(writerStudio.attachment.name)}</strong>
+                        <span class="g-muted ml-1.5">(${escapeHtml(writerStudio.attachment.sizeLabel)})</span>
+                      </div>
+                      <button type="button" id="remove-ebook-btn" class="text-rose-500 font-bold ml-2 cursor-pointer">Remove</button>
+                    </div>
+                  ` : `<p class="text-xs g-muted">Supports .pdf, .epub, .doc, .docx, .txt, and .md files.</p>`}
+                </div>
+              </div>
+
+              <!-- Publish & Save Draft Footer -->
+              <div class="pt-4 border-t g-border flex flex-wrap items-center justify-between gap-3">
+                <button type="button" id="save-draft-btn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold g-elevated border hover:border-[var(--accent)] cursor-pointer">
+                  Save as Draft
+                </button>
+                <button type="button" id="publish-story-btn" class="px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold g-accent-btn shadow-md cursor-pointer">
+                  Publish to Gossip Feed →
+                </button>
+              </div>
+            </section>
+          `}
+
+          <!-- Saved Drafts Strip -->
+          ${state.drafts.length > 0 ? `
+            <section class="g-surface border rounded-2xl p-4 sm:p-5 space-y-3">
+              <h3 class="font-bold text-sm uppercase tracking-wider g-muted">Your Saved Drafts (${state.drafts.length})</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${state.drafts.map(d => `
+                  <div class="g-elevated border rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="font-bold text-sm truncate">${escapeHtml(d.title || 'Untitled Draft')}</div>
+                      <div class="text-xs g-muted mt-0.5">${escapeHtml(d.category)} • ${formatRelative(d.updatedAt)}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" data-load-draft="${escapeHtml(d.id)}" class="px-3 py-1.5 rounded-xl text-xs font-bold g-accent-btn cursor-pointer">Edit</button>
+                      <button type="button" data-delete-draft="${escapeHtml(d.id)}" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold g-surface border text-rose-500 cursor-pointer">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderWritersLivePreview(readMin) {
+      const previewArticle = {
+        id: 'preview-id',
+        title: writerStudio.title || 'Untitled Story Draft',
+        subtitle: writerStudio.subtitle || '',
+        category: writerStudio.category || 'Text',
+        tags: (writerStudio.tagsText || '').split(',').map(t => t.trim()).filter(Boolean),
+        authorName: state.user.name,
+        authorRole: 'Gossip Writer',
+        publishedAt: Date.now(),
+        readTimeMin: readMin,
+        claps: 0,
+        bookmarked: false,
+        coverUrl: writerStudio.coverUrl || '',
+        bodyHtml: writerStudio.bodyHtml || '<p>Your formatted story text will appear here...</p>',
+        codeBlocks: writerStudio.codeBlocks,
+        videoConfig: writerStudio.videoConfig,
+        galleryImages: writerStudio.galleryImages,
+        attachment: writerStudio.attachment,
+      };
+
+      return `
+        <article class="g-surface border rounded-3xl p-5 sm:p-8 space-y-5">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full text-xs font-bold g-accent-soft border">Preview • ${escapeHtml(previewArticle.category)}</span>
+            <span class="text-xs g-muted">~${readMin} min read</span>
+          </div>
+          <h2 class="font-serif font-bold text-3xl">${escapeHtml(previewArticle.title)}</h2>
+          ${previewArticle.subtitle ? `<p class="text-base g-secondary">${escapeHtml(previewArticle.subtitle)}</p>` : ''}
+          ${previewArticle.coverUrl ? `<img src="${escapeHtml(previewArticle.coverUrl)}" alt="Cover preview" class="w-full max-h-96 object-cover rounded-2xl border g-border" onerror="this.style.display='none'" />` : ''}
+          <div class="article-prose font-serif text-[18px]">${previewArticle.bodyHtml}</div>
+          ${renderMediaEmbed(previewArticle)}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 10. PAGE 4: UNIQUE MODERN PROFILE + SOCIAL TIMELINE
+    // =========================================================================
+    function renderProfilePage() {
+      const u = state.user;
+      const banner = COVER_BANNERS.find(b => b.id === u.bannerId) || COVER_BANNERS[0];
+      const myPublished = state.articles.filter(a => a.authorHandle === u.handle || a.authorName === u.name);
+      const bookmarked = state.articles.filter(a => a.bookmarked);
+
+      return `
+        <div class="flex-1 min-w-0 space-y-5">
+          <!-- Modern Profile Hero & Social Card -->
+          <section class="g-surface border rounded-3xl overflow-hidden">
+            <div class="h-36 sm:h-44 w-full relative" style="background: ${banner.css};">
+              <div class="absolute inset-0 bg-black/15"></div>
+            </div>
+
+            <div class="px-5 sm:px-7 pb-6">
+              <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 sm:-mt-14 mb-4">
+                <div class="flex items-end gap-4">
+                  <div class="ring-4 ring-[var(--bg-surface)] rounded-full">
+                    ${getUserAvatarHtml('w-24 h-24 sm:w-28 sm:h-28 text-2xl')}
+                  </div>
+                  <div class="pb-1">
+                    <h1 class="font-serif font-bold text-2xl sm:text-3xl">${escapeHtml(u.name)}</h1>
+                    <p class="text-sm g-accent-text font-semibold">@${escapeHtml(u.handle)}</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button type="button" id="open-edit-profile-btn" class="px-4 py-2 rounded-xl text-xs font-bold g-accent-btn cursor-pointer">
+                    ✎ Edit Profile
+                  </button>
+                  <button type="button" data-nav="writers" class="px-4 py-2 rounded-xl text-xs font-bold g-elevated border hover:border-[var(--accent)] cursor-pointer">
+                    + New Post
+                  </button>
+                </div>
+              </div>
+
+              <p class="text-sm sm:text-base g-secondary leading-relaxed max-w-2xl">
+                ${escapeHtml(u.bio)}
+              </p>
+
+              <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs g-muted">
+                ${u.location ? `<span>📍 ${escapeHtml(u.location)}</span>` : ''}
+                ${u.website ? `<span>🔗 ${escapeHtml(u.website)}</span>` : ''}
+                <span>🎨 Theme: <strong class="text-[var(--text-primary)] capitalize">${escapeHtml(state.theme)}</strong></span>
+              </div>
+
+              <!-- Social Stats Strip -->
+              <div class="mt-5 pt-4 border-t g-border flex items-center gap-6 text-sm">
+                <div><strong class="font-extrabold">${myPublished.length}</strong> <span class="g-muted text-xs">Stories</span></div>
+                <div><strong class="font-extrabold">${u.followers || 0}</strong> <span class="g-muted text-xs">Followers</span></div>
+                <div><strong class="font-extrabold">${u.following || 0}</strong> <span class="g-muted text-xs">Following</span></div>
+                <div><strong class="font-extrabold">${bookmarked.length}</strong> <span class="g-muted text-xs">Saved</span></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Profile & Social Timeline Tabs -->
+          <div class="g-surface border rounded-2xl p-2 flex items-center gap-1.5 overflow-x-auto">
+            ${[
+              { id: 'timeline', label: 'Social Timeline' },
+              { id: 'published', label: `Stories (${myPublished.length})` },
+              { id: 'bookmarks', label: `Bookmarks (${bookmarked.length})` },
+              { id: 'drafts', label: `Drafts (${state.drafts.length})` },
+            ].map(tab => `
+              <button
+                type="button"
+                data-profile-tab="${tab.id}"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${state.profileTab === tab.id ? 'g-accent-btn' : 'g-secondary hover:bg-[var(--bg-elevated)]'}"
+              >
+                ${tab.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Active Tab Body -->
+          ${renderProfileTabContent(myPublished, bookmarked)}
+        </div>
+      `;
+    }
+
+    function renderProfileTabContent(myPublished, bookmarked) {
+      if (state.profileTab === 'published') {
+        if (!myPublished.length) {
+          return `<div class="g-surface border rounded-2xl p-8 text-center text-sm g-muted">You haven’t published any stories under @${escapeHtml(state.user.handle)} yet.</div>`;
+        }
+        return `<div class="space-y-3.5">${myPublished.map(a => `
+          <div class="g-surface border rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
+            <div class="min-w-0">
+              <span class="text-[11px] font-bold g-accent-text uppercase">${escapeHtml(a.category)}</span>
+              <h3 class="font-serif font-bold text-lg truncate mt-0.5">${escapeHtml(a.title)}</h3>
+              <div class="text-xs g-muted mt-1">${formatDateShort(a.publishedAt)} • 👏 ${a.claps || 0} claps</div>
+            </div>
+            <button type="button" data-open-article="${escapeHtml(a.id)}" class="px-3.5 py-2 rounded-xl text-xs font-bold g-elevated border hover:border-[var(--accent)] cursor-pointer shrink-0">Open →</button>
+          </div>
+        `).join('')}</div>`;
+      }
+
+      if (state.profileTab === 'bookmarks') {
+        if (!bookmarked.length) {
+          return `<div class="g-surface border rounded-2xl p-8 text-center text-sm g-muted">No saved stories yet. Click "Save" on any story in the feed.</div>`;
+        }
+        return `<div class="space-y-3.5">${bookmarked.map(a => `
+          <div class="g-surface border rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
+            <div class="min-w-0">
+              <span class="text-[11px] font-bold g-accent-text uppercase">${escapeHtml(a.category)}</span>
+              <h3 class="font-serif font-bold text-lg truncate mt-0.5">${escapeHtml(a.title)}</h3>
+              <div class="text-xs g-muted mt-1">By ${escapeHtml(a.authorName)} • ${a.readTimeMin || 4} min read</div>
+            </div>
+            <button type="button" data-open-article="${escapeHtml(a.id)}" class="px-3.5 py-2 rounded-xl text-xs font-bold g-accent-btn cursor-pointer shrink-0">Read →</button>
+          </div>
+        `).join('')}</div>`;
+      }
+
+      if (state.profileTab === 'drafts') {
+        if (!state.drafts.length) {
+          return `<div class="g-surface border rounded-2xl p-8 text-center text-sm g-muted">No drafts saved right now.</div>`;
+        }
+        return `<div class="space-y-3">${state.drafts.map(d => `
+          <div class="g-surface border rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="font-bold text-sm truncate">${escapeHtml(d.title || 'Untitled Draft')}</div>
+              <div class="text-xs g-muted">${escapeHtml(d.category)} • Updated ${formatRelative(d.updatedAt)}</div>
+            </div>
+            <button type="button" data-load-draft="${escapeHtml(d.id)}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold g-accent-btn cursor-pointer">Continue in Writers Zone</button>
+          </div>
+        `).join('')}</div>`;
+      }
+
+      // Default: Social Timeline Stream
+      const events = state.timelineEvents || [];
+      return `
+        <div class="g-surface border rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-bold text-base">Activity & Social Timeline</h2>
+            <span class="text-xs g-muted">${events.length} entries</span>
+          </div>
+          ${events.length === 0 ? `<p class="text-sm g-muted">Your social blog timeline is quiet—publish, clap, or bookmark to log moments.</p>` : `
+            <div class="relative pl-6 border-l-2 g-border space-y-5">
+              ${events.map(ev => {
+                const iconMap = { published: '✍', clap: '👏', bookmark: '★', comment: '💬' };
+                return `
+                  <div class="relative">
+                    <span class="w-7 h-7 rounded-full g-elevated border flex items-center justify-center text-xs absolute -left-[39px] top-0">
+                      ${iconMap[ev.type] || '✦'}
+                    </span>
+                    <div class="g-elevated border rounded-2xl p-3.5">
+                      <div class="flex items-center justify-between gap-2 text-xs g-muted mb-1">
+                        <span class="font-bold uppercase tracking-wider g-accent-text">${escapeHtml(ev.type || 'activity')}</span>
+                        <span>${formatRelative(ev.timestamp)}</span>
+                      </div>
+                      <div class="font-bold text-sm">${escapeHtml(ev.title)}</div>
+                      ${ev.detail ? `<p class="text-xs g-secondary mt-1">${escapeHtml(ev.detail)}</p>` : ''}
+                      ${ev.articleId && findArticleById(ev.articleId) ? `
+                        <button type="button" data-open-article="${escapeHtml(ev.articleId)}" class="mt-2 text-xs font-bold g-accent-text hover:underline cursor-pointer">
+                          View Story →
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. RENDER PIPELINE & READING PROGRESS
+    // =========================================================================
+    function render() {
+      const app = document.getElementById('app');
+      if (!app) return;
+
+      const progressWrap = document.getElementById('reading-progress-wrap');
+      if (progressWrap) {
+        progressWrap.classList.toggle('hidden', state.activePage !== 'reader');
+      }
+
+      let mainViewHtml = '';
+      if (state.activePage === 'reader') {
+        mainViewHtml = renderReaderPage();
+      } else if (state.activePage === 'writers') {
+        mainViewHtml = renderWritersZonePage();
+      } else if (state.activePage === 'profile') {
+        mainViewHtml = renderProfilePage();
+      } else {
+        mainViewHtml = renderFeedPage();
+      }
+
+      const showLeftRail = state.activePage === 'feed' || state.activePage === 'writers';
+
+      app.innerHTML = `
+        ${renderTopNav()}
+        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+          <div class="flex flex-col md:flex-row items-start gap-6">
+            ${showLeftRail ? renderLeftCategoryRail() : ''}
+            ${mainViewHtml}
+          </div>
+        </div>
+        <footer class="border-t g-border py-5 px-4 sm:px-6 text-xs g-muted">
+          <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span><strong class="text-[var(--text-primary)] font-serif">Gossip</strong> — Editorial Blog & Writers Zone</span>
+            <span>Themes: Paper • Midnight • Botanical • Saved locally in your browser</span>
+          </div>
+        </footer>
+      `;
+
+      updateReadingProgress();
+    }
+
+    function updateReadingProgress() {
+      const bar = document.getElementById('reading-progress-bar');
+      if (!bar || state.activePage !== 'reader') return;
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+      bar.style.width = `${pct}%`;
+    }
+
+    window.addEventListener('scroll', updateReadingProgress, { passive: true });
+
+    // =========================================================================
+    // 12. WRITERS ZONE HELPERS (SNAPSHOT EDITOR, SAVE DRAFT, PUBLISH)
+    // =========================================================================
+    function syncWriterFieldsFromDom() {
+      const titleEl = document.getElementById('writer-title-input');
+      const subEl = document.getElementById('writer-subtitle-input');
+      const catEl = document.getElementById('writer-category-select');
+      const tagsEl = document.getElementById('writer-tags-input');
+      const coverEl = document.getElementById('writer-cover-input');
+      const editorEl = document.getElementById('writer-rich-editor');
+      const ebookSumEl = document.getElementById('writer-ebook-summary');
+      const vidCapEl = document.getElementById('writer-video-caption');
+
+      if (titleEl) writerStudio.title = titleEl.value;
+      if (subEl) writerStudio.subtitle = subEl.value;
+      if (catEl) writerStudio.category = catEl.value;
+      if (tagsEl) writerStudio.tagsText = tagsEl.value;
+      if (coverEl) writerStudio.coverUrl = coverEl.value;
+      if (editorEl) writerStudio.bodyHtml = editorEl.innerHTML;
+      if (ebookSumEl && writerStudio.attachment) {
+        writerStudio.attachment.summary = ebookSumEl.value;
+      }
+      if (vidCapEl && writerStudio.videoConfig) {
+        writerStudio.videoConfig.caption = vidCapEl.value;
+      }
+    }
+
+    function resetWriterStudio() {
+      writerStudio = {
+        editingDraftId: null,
+        title: '',
+        subtitle: '',
+        category: state.activeCategory !== 'All Stories' ? state.activeCategory : 'Text',
+        tagsText: 'Editorial, Gossip',
+        coverUrl: '',
+        bodyHtml: '',
+        codeBlocks: [],
+        videoConfig: null,
+        galleryImages: [],
+        attachment: null,
+        previewMode: false,
+        activeToolDrawer: 'prose',
+      };
+    }
+
+    function saveCurrentAsDraft() {
+      syncWriterFieldsFromDom();
+      const plain = stripHtmlToText(writerStudio.bodyHtml);
+      if (!writerStudio.title.trim() && !plain && !writerStudio.codeBlocks.length && !writerStudio.videoConfig && !writerStudio.attachment) {
+        showToast('Write a title or some content before saving a draft.', 'error');
+        return;
+      }
+
+      const draftObj = {
+        id: writerStudio.editingDraftId || ('draft-' + Date.now()),
+        title: writerStudio.title.trim() || 'Untitled Draft',
+        subtitle: writerStudio.subtitle.trim(),
+        category: writerStudio.category || 'Text',
+        tags: (writerStudio.tagsText || '').split(',').map(t => t.trim()).filter(Boolean),
+        coverUrl: writerStudio.coverUrl.trim(),
+        bodyHtml: writerStudio.bodyHtml,
+        codeBlocks: structuredClone(writerStudio.codeBlocks),
+        videoConfig: writerStudio.videoConfig ? structuredClone(writerStudio.videoConfig) : null,
+        galleryImages: structuredClone(writerStudio.galleryImages),
+        attachment: writerStudio.attachment ? structuredClone(writerStudio.attachment) : null,
+        updatedAt: Date.now(),
+      };
+
+      const existingIdx = state.drafts.findIndex(d => d.id === draftObj.id);
+      if (existingIdx >= 0) {
+        state.drafts[existingIdx] = draftObj;
+      } else {
+        state.drafts.unshift(draftObj);
+      }
+      writerStudio.editingDraftId = draftObj.id;
+      persistState();
+      render();
+      showToast('Saved draft to Gossip');
+    }
+
+    function publishWriterStory() {
+      syncWriterFieldsFromDom();
+      const title = writerStudio.title.trim();
+      const plain = stripHtmlToText(writerStudio.bodyHtml);
+      const hasMedia = writerStudio.codeBlocks.length > 0 || !!writerStudio.videoConfig || writerStudio.galleryImages.length > 0 || !!writerStudio.attachment;
+
+      if (!title) {
+        showToast('Please add a headline for your story.', 'error');
+        return;
+      }
+      if (!plain && !hasMedia) {
+        showToast('Add some story text or attach media/code/eBook before publishing.', 'error');
+        return;
+      }
+
+      const newArticle = {
+        id: 'story-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        title,
+        subtitle: writerStudio.subtitle.trim() || plain.slice(0, 140),
+        category: writerStudio.category || 'Text',
+        tags: (writerStudio.tagsText || '').split(',').map(t => t.trim()).filter(Boolean),
+        authorName: state.user.name,
+        authorHandle: state.user.handle,
+        authorRole: 'Gossip Writer',
+        publishedAt: Date.now(),
+        readTimeMin: estimateReadTime(writerStudio.bodyHtml, writerStudio.codeBlocks),
+        claps: 1,
+        bookmarked: false,
+        coverUrl: writerStudio.coverUrl.trim() || (writerStudio.galleryImages[0]?.url || ''),
+        bodyHtml: writerStudio.bodyHtml || `<p>${escapeHtml(title)}</p>`,
+        codeBlocks: structuredClone(writerStudio.codeBlocks),
+        videoConfig: writerStudio.videoConfig ? structuredClone(writerStudio.videoConfig) : null,
+        galleryImages: structuredClone(writerStudio.galleryImages),
+        attachment: writerStudio.attachment ? structuredClone(writerStudio.attachment) : null,
+        comments: [],
+      };
+
+      state.articles.unshift(newArticle);
+      if (writerStudio.editingDraftId) {
+        state.drafts = state.drafts.filter(d => d.id !== writerStudio.editingDraftId);
+      }
+      addTimelineEvent('published', `Published "${newArticle.title}"`, `Category: ${newArticle.category}`, newArticle.id);
+      persistState();
+      resetWriterStudio();
+      navigateTo('reader', { articleId: newArticle.id });
+      showToast('Published to Gossip Feed!');
+    }
+
+    // =========================================================================
+    // 13. GLOBAL EVENT LISTENERS (DELEGATED)
+    // =========================================================================
+    document.addEventListener('input', (e) => {
+      const target = e.target;
+      if (!target) return;
+
+      if (target.id === 'global-search-input' || target.hasAttribute('data-mobile-search')) {
+        state.searchQuery = target.value;
+        persistState();
+        // Keep focus & cursor smoothly if re-rendering feed
+        if (state.activePage === 'feed') {
+          const isMobile = target.hasAttribute('data-mobile-search');
+          const selStart = target.selectionStart;
+          render();
+          const nextInput = isMobile
+            ? document.querySelector('[data-mobile-search]')
+            : document.getElementById('global-search-input');
+          if (nextInput) {
+            nextInput.focus();
+            if (typeof selStart === 'number') {
+              try { nextInput.setSelectionRange(selStart, selStart); } catch {}
+            }
+          }
+        }
+        return;
+      }
+
+      if (target.id === 'writer-title-input') writerStudio.title = target.value;
+      if (target.id === 'writer-subtitle-input') writerStudio.subtitle = target.value;
+      if (target.id === 'writer-tags-input') writerStudio.tagsText = target.value;
+      if (target.id === 'writer-cover-input') writerStudio.coverUrl = target.value;
+      if (target.id === 'writer-rich-editor') writerStudio.bodyHtml = target.innerHTML;
+      if (target.id === 'writer-ebook-summary' && writerStudio.attachment) {
+        writerStudio.attachment.summary = target.value;
+      }
+      if (target.id === 'writer-video-caption' && writerStudio.videoConfig) {
+        writerStudio.videoConfig.caption = target.value;
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      const target = e.target;
+      if (!target) return;
+
+      if (target.id === 'feed-sort-select') {
+        state.sortBy = target.value;
+        persistState();
+        render();
+        return;
+      }
+
+      if (target.id === 'writer-category-select') {
+        writerStudio.category = target.value;
+        return;
+      }
+
+      // Video file upload in Writers Zone
+      if (target.id === 'writer-video-file' && target.files?.[0]) {
+        const file = target.files[0];
+        const reader = new FileReader();
+        reader.onload = () => {
+          const cap = document.getElementById('writer-video-caption')?.value || file.name;
+          writerStudio.videoConfig = {
+            sourceType: 'upload',
+            youtubeId: null,
+            videoUrl: '',
+            videoDataUrl: String(reader.result || ''),
+            fileName: file.name,
+            caption: cap,
+          };
+          render();
+          showToast(`Attached video: ${file.name}`);
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      // Image upload in Writers Zone
+      if (target.id === 'writer-img-file' && target.files?.[0]) {
+        const file = target.files[0];
+        const reader = new FileReader();
+        reader.onload = () => {
+          const cap = document.getElementById('writer-img-caption')?.value || file.name;
+          writerStudio.galleryImages.push({
+            url: String(reader.result || ''),
+            caption: cap,
+          });
+          render();
+          showToast(`Added image: ${file.name}`);
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      // PDF / Docs / eBook upload in Writers Zone
+      if (target.id === 'writer-ebook-file' && target.files?.[0]) {
+        const file = target.files[0];
+        const ext = (file.name.split('.').pop() || 'DOC').toUpperCase();
+        const sizeKb = Math.max(1, Math.round(file.size / 1024));
+        const sizeLabel = sizeKb >= 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`;
+        const summaryInput = document.getElementById('writer-ebook-summary')?.value || '';
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          let textExcerpt = '';
+          if (file.type.startsWith('text/') || ['TXT', 'MD'].includes(ext)) {
+            try {
+              const base64Part = dataUrl.split(',')[1] || '';
+              textExcerpt = atob(base64Part).slice(0, 1200);
+            } catch {}
+          }
+          writerStudio.attachment = {
+            name: file.name,
+            format: ext,
+            sizeLabel,
+            summary: summaryInput,
+            dataUrl,
+            textExcerpt,
+          };
+          render();
+          showToast(`Attached ${ext}: ${file.name}`);
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      // Avatar image upload in Profile Modal
+      if (target.id === 'profile-avatar-upload' && target.files?.[0]) {
+        const file = target.files[0];
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.user.avatarDataUrl = String(reader.result || '');
+          persistState();
+          openProfileModal();
+          showToast('Uploaded profile photo');
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    document.addEventListener('submit', (e) => {
+      const form = e.target;
+      if (!form) return;
+
+      if (form.id === 'reader-comment-form') {
+        e.preventDefault();
+        const artId = form.dataset.articleId;
+        const ta = form.querySelector('textarea[name="commentText"]');
+        addCommentToArticle(artId, ta ? ta.value : '', null);
+        return;
+      }
+
+      if (form.dataset.replyCommentArticle) {
+        e.preventDefault();
+        const artId = form.dataset.replyCommentArticle;
+        const parentId = form.dataset.parentComment;
+        const input = form.querySelector('input[name="replyText"]');
+        addCommentToArticle(artId, input ? input.value : '', parentId);
+        return;
+      }
+
+      if (form.id === 'edit-profile-form') {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const name = String(fd.get('name') || '').trim();
+        const handle = String(fd.get('handle') || '').trim().replace(/^@+/, '').replace(/[^a-zA-Z0-9_]/g, '') || 'writer';
+        const bio = String(fd.get('bio') || '').trim();
+        const location = String(fd.get('location') || '').trim();
+        const website = String(fd.get('website') || '').trim();
+        const avatarId = String(fd.get('avatarId') || 'ember');
+        const bannerId = String(fd.get('bannerId') || 'sunset');
+        const themeChoice = String(fd.get('themeChoice') || state.theme);
+
+        if (!name) {
+          showToast('Display name cannot be empty.', 'error');
+          return;
+        }
+
+        state.user = {
+          ...state.user,
+          name,
+          handle,
+          bio,
+          location,
+          website,
+          avatarId,
+          bannerId,
+        };
+        applyTheme(themeChoice);
+        closeProfileModal();
+        persistState();
+        render();
+        showToast('Profile updated!');
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button, a');
+      if (!btn) {
+        if (e.target.id === 'attachment-modal') closeAttachmentModal();
+        if (e.target.id === 'profile-modal') closeProfileModal();
+        return;
+      }
+
+      if (btn.dataset.setTheme) {
+        applyTheme(btn.dataset.setTheme);
+        render();
+        return;
+      }
+
+      if (btn.dataset.nav) {
+        if (state.activePage === 'writers') syncWriterFieldsFromDom();
+        navigateTo(btn.dataset.nav);
+        return;
+      }
+
+      if (btn.dataset.selectCategory) {
+        navigateTo('feed', { category: btn.dataset.selectCategory });
+        return;
+      }
+
+      if (btn.id === 'reset-filters-btn') {
+        state.activeCategory = 'All Stories';
+        state.searchQuery = '';
+        persistState();
+        render();
+        return;
+      }
+
+      if (btn.dataset.openArticle) {
+        navigateTo('reader', { articleId: btn.dataset.openArticle });
+        return;
+      }
+
+      if (btn.dataset.clapId) {
+        clapArticle(btn.dataset.clapId);
+        return;
+      }
+
+      if (btn.dataset.bookmarkId) {
+        toggleBookmark(btn.dataset.bookmarkId);
+        return;
+      }
+
+      if (btn.id === 'follow-author-btn') {
+        toggleFollowDemoAuthor();
+        return;
+      }
+
+      if (btn.dataset.readerFont) {
+        state.readerSettings.fontFamily = btn.dataset.readerFont;
+        persistState();
+        render();
+        return;
+      }
+
+      if (btn.dataset.readerSize) {
+        state.readerSettings.fontSize = btn.dataset.readerSize;
+        persistState();
+        render();
+        return;
+      }
+
+      if (btn.hasAttribute('data-toggle-reader-width')) {
+        state.readerSettings.width = state.readerSettings.width === 'wide' ? 'normal' : 'wide';
+        persistState();
+        render();
+        return;
+      }
+
+      if (btn.dataset.openAttachment) {
+        openAttachmentModal(btn.dataset.openAttachment);
+        return;
+      }
+
+      if (btn.id === 'close-attachment-modal' || btn.id === 'close-attachment-modal-2') {
+        closeAttachmentModal();
+        return;
+      }
+
+      if (btn.id === 'download-sample-doc-btn') {
+        const docName = btn.dataset.docName || 'Gossip-Companion.txt';
+        const excerpt = btn.dataset.docExcerpt || 'Gossip companion notes.';
+        const blob = new Blob([excerpt], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = docName.endsWith('.txt') ? docName : `${docName}.txt`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Downloaded ${a.download}`);
+        return;
+      }
+
+      if (btn.id === 'open-edit-profile-btn') {
+        openProfileModal();
+        return;
+      }
+
+      if (btn.id === 'close-profile-modal' || btn.id === 'cancel-profile-modal') {
+        closeProfileModal();
+        return;
+      }
+
+      if (btn.id === 'clear-avatar-upload') {
+        state.user.avatarDataUrl = '';
+        persistState();
+        openProfileModal();
+        return;
+      }
+
+      if (btn.dataset.profileTab) {
+        state.profileTab = btn.dataset.profileTab;
+        persistState();
+        render();
+        return;
+      }
+
+      // Writers Zone Actions
+      if (btn.id === 'toggle-writer-preview-btn') {
+        syncWriterFieldsFromDom();
+        writerStudio.previewMode = !writerStudio.previewMode;
+        render();
+        return;
+      }
+
+      if (btn.id === 'clear-writer-btn') {
+        resetWriterStudio();
+        render();
+        showToast('Cleared editor for a fresh story');
+        return;
+      }
+
+      if (btn.dataset.execCmd) {
+        const editorEl = document.getElementById('writer-rich-editor');
+        if (editorEl) {
+          editorEl.focus();
+          document.execCommand(btn.dataset.execCmd, false, null);
+          writerStudio.bodyHtml = editorEl.innerHTML;
+        }
+        return;
+      }
+
+      if (btn.dataset.formatBlock) {
+        const editorEl = document.getElementById('writer-rich-editor');
+        if (editorEl) {
+          editorEl.focus();
+          document.execCommand('formatBlock', false, btn.dataset.formatBlock);
+          writerStudio.bodyHtml = editorEl.innerHTML;
+        }
+        return;
+      }
+
+      if (btn.id === 'insert-link-btn') {
+        syncWriterFieldsFromDom();
+        const urlInput = prompt('Enter URL (https://...):');
+        if (urlInput && urlInput.trim()) {
+          const editorEl = document.getElementById('writer-rich-editor');
+          if (editorEl) {
+            editorEl.focus();
+            document.execCommand('createLink', false, urlInput.trim());
+            writerStudio.bodyHtml = editorEl.innerHTML;
+          }
+        }
+        return;
+      }
+
+      if (btn.id === 'add-code-block-btn') {
+        syncWriterFieldsFromDom();
+        const lang = document.getElementById('code-block-lang')?.value || 'javascript';
+        const caption = document.getElementById('code-block-caption')?.value?.trim() || '';
+        const code = document.getElementById('code-block-source')?.value || '';
+        if (!code.trim()) {
+          showToast('Paste or type some code first.', 'error');
+          return;
+        }
+        writerStudio.codeBlocks.push({
+          id: 'cb-' + Date.now(),
+          language: lang,
+          caption,
+          code,
+        });
+        render();
+        showToast(`Added ${lang} code block`);
+        return;
+      }
+
+      if (btn.dataset.removeCodeIdx !== undefined) {
+        syncWriterFieldsFromDom();
+        writerStudio.codeBlocks.splice(Number(btn.dataset.removeCodeIdx), 1);
+        render();
+        return;
+      }
+
+      if (btn.id === 'set-youtube-btn') {
+        syncWriterFieldsFromDom();
+        const rawUrl = document.getElementById('writer-youtube-url')?.value || '';
+        const ytId = extractYouTubeId(rawUrl);
+        if (!ytId) {
+          showToast('Enter a valid YouTube URL or 11-character video ID.', 'error');
+          return;
+        }
+        const cap = document.getElementById('writer-video-caption')?.value?.trim() || 'YouTube Video Embed';
+        writerStudio.videoConfig = {
+          sourceType: 'youtube',
+          youtubeId: ytId,
+          videoUrl: rawUrl.trim(),
+          videoDataUrl: '',
+          fileName: '',
+          caption: cap,
+        };
+        render();
+        showToast(`Embedded YouTube video (${ytId})`);
+        return;
+      }
+
+      if (btn.id === 'clear-video-btn') {
+        syncWriterFieldsFromDom();
+        writerStudio.videoConfig = null;
+        render();
+        return;
+      }
+
+      if (btn.id === 'add-img-url-btn') {
+        syncWriterFieldsFromDom();
+        const imgUrl = document.getElementById('writer-img-url')?.value?.trim() || '';
+        const imgCap = document.getElementById('writer-img-caption')?.value?.trim() || '';
+        if (!imgUrl) {
+          showToast('Enter an image URL first.', 'error');
+          return;
+        }
+        writerStudio.galleryImages.push({ url: imgUrl, caption: imgCap });
+        render();
+        showToast('Added image to story');
+        return;
+      }
+
+      if (btn.dataset.removeImgIdx !== undefined) {
+        syncWriterFieldsFromDom();
+        writerStudio.galleryImages.splice(Number(btn.dataset.removeImgIdx), 1);
+        render();
+        return;
+      }
+
+      if (btn.id === 'remove-ebook-btn') {
+        syncWriterFieldsFromDom();
+        writerStudio.attachment = null;
+        render();
+        return;
+      }
+
+      if (btn.id === 'save-draft-btn') {
+        saveCurrentAsDraft();
+        return;
+      }
+
+      if (btn.id === 'publish-story-btn') {
+        publishWriterStory();
+        return;
+      }
+
+      if (btn.dataset.loadDraft) {
+        const draft = state.drafts.find(d => d.id === btn.dataset.loadDraft);
+        if (draft) {
+          writerStudio = {
+            editingDraftId: draft.id,
+            title: draft.title || '',
+            subtitle: draft.subtitle || '',
+            category: draft.category || 'Text',
+            tagsText: (draft.tags || []).join(', '),
+            coverUrl: draft.coverUrl || '',
+            bodyHtml: draft.bodyHtml || '',
+            codeBlocks: structuredClone(draft.codeBlocks || []),
+            videoConfig: draft.videoConfig ? structuredClone(draft.videoConfig) : null,
+            galleryImages: structuredClone(draft.galleryImages || []),
+            attachment: draft.attachment ? structuredClone(draft.attachment) : null,
+            previewMode: false,
+            activeToolDrawer: 'prose',
+          };
+          navigateTo('writers');
+          showToast('Loaded draft into Writers Zone');
+        }
+        return;
+      }
+
+      if (btn.dataset.deleteDraft) {
+        state.drafts = state.drafts.filter(d => d.id !== btn.dataset.deleteDraft);
+        persistState();
+        render();
+        showToast('Draft removed');
+        return;
+      }
+
+      if (btn.hasAttribute('data-copy-code')) {
+        const snippet = btn.getAttribute('data-copy-code') || '';
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = snippet;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Copied code snippet to clipboard');
+        } catch {
+          showToast('Could not copy code', 'error');
+        }
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAttachmentModal();
+        closeProfileModal();
+      }
+    });
+
+    // Initial Render
+    render();
+  </script>
+</body>
+</html>
